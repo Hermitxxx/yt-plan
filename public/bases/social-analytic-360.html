@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Social Analytic 360 Base</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: the team's topic database, opened daily
+   IDEA a relational base: sidebar of folders, records inside, a record opens to its linked problem rows
+   PICTURE the problem x device grid of the selected account, coloured status cells
+   COLOUR white ground, ink, deep green bar #0d5c46, pastel status pills
+   TYPE Inter 700 + Inter
+   LAYOUT laptop: sidebar tree 300px + record pane; phone: tree collapses into a folder strip above the record */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15171b);--ink:light-dark(#16181d,#e9ebef);--mute:light-dark(#5d6470,#9aa1ad);--line:light-dark(#e3e5e9,#2a2e35);--soft:light-dark(#f6f7f9,#1c1f24);--bar:light-dark(#0d5c46,#0b4a39);--acc:light-dark(#0d7a5c,#3fc79a);--hl:light-dark(#e8f5ef,#17302a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+header{background:var(--bar);color:#fff;padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.logo{width:32px;height:32px;border-radius:8px;background:#fff3;display:grid;place-items:center;font-weight:700;font-size:13px}
+h1{font-size:20px;margin:0;letter-spacing:-.02em;line-height:1.1}
+.sub{font-size:13px;opacity:.8}
+header input{margin-left:auto;width:min(280px,100%);font:16px Inter,sans-serif;border:0;border-radius:8px;padding:7px 10px;background:#ffffff26;color:#fff}
+header input::placeholder{color:#ffffffb3}
+.app{flex:1;display:grid;grid-template-columns:300px minmax(0,1fr);min-height:0}
+nav{border-right:1px solid var(--line);overflow-y:auto;background:var(--soft);padding:10px 8px 30px max(8px,env(safe-area-inset-left,0px))}
+.root{font-weight:700;padding:6px 8px;font-size:13px;color:var(--mute)}
+.fold{width:100%;display:flex;align-items:center;gap:8px;background:none;border:0;color:var(--ink);font:600 13.5px Inter,sans-serif;padding:7px 8px;border-radius:7px;cursor:pointer;text-align:left}
+.fold:hover,.it:hover{background:var(--hl)}
+.fold .ar{width:12px;color:var(--mute);transition:transform .15s}
+.fold.open .ar{transform:rotate(90deg)}
+.fold .nm{flex:1}
+.ph{font-size:11.5px;font-weight:600;border-radius:5px;padding:1px 6px;white-space:nowrap;color:#1b1d22}
+.items{padding-left:20px}
+.it{width:100%;display:flex;justify-content:space-between;gap:8px;background:none;border:0;color:var(--ink);font:13.5px Inter,sans-serif;padding:6px 8px;border-radius:7px;cursor:pointer;text-align:left}
+.it.on{background:var(--acc);color:#fff}
+.it .c{color:var(--mute);font-variant-numeric:tabular-nums}
+.it.on .c{color:#fffc}
+main{overflow-y:auto;padding:22px max(20px,env(safe-area-inset-right,0px)) 40px 24px}
+.crumb{color:var(--mute);font-size:13px;margin-bottom:4px}
+.crumb button{background:none;border:0;color:var(--acc);font:inherit;cursor:pointer;padding:0}
+h2{font-size:30px;letter-spacing:-.02em;margin:0 0 12px;line-height:1.1}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;margin-bottom:16px}
+.fact{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.fact b{display:block;font-size:22px;letter-spacing:-.02em}
+.fact span{color:var(--mute);font-size:13px}
+.done{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:18px;background:var(--soft)}
+.done h3{font-size:13px;margin:0 0 6px;color:var(--mute);font-weight:600}
+.done li{margin:2px 0}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%}
+th{background:var(--soft);font:600 12.5px Inter,sans-serif;color:var(--mute);text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:5px 6px}
+td.pb{font-weight:500;padding-left:12px;min-width:200px}
+.cell{width:100%;min-width:86px;border:0;border-radius:6px;font:600 12px Inter,sans-serif;padding:6px 4px;cursor:pointer;color:#1b1d22;white-space:nowrap}
+.cell.na{background:none;color:var(--mute);font-weight:400;cursor:default;opacity:.6}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px;color:var(--mute);font-size:13px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg);cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.card:hover{border-color:var(--acc)}
+.card b{display:block;font-size:15px;margin-bottom:4px}
+.card span{color:var(--mute);font-size:13px}
+.meter{height:6px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--acc)}
+.apps{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:16px}
+.apps h3{font-size:13px;margin:0 0 8px;color:var(--mute);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;font:500 13.5px Inter,sans-serif;cursor:pointer;min-height:34px}
+.chip small{color:var(--mute);margin-left:4px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip.on small{color:#fffc}
+.row{display:flex;align-items:center;gap:2px}
+.row .it{flex:1}
+.tw{width:24px;height:30px;flex:none;background:none;border:0;color:var(--mute);font:600 14px Inter,sans-serif;cursor:pointer;border-radius:6px;transition:transform .15s}
+.tw:hover{background:var(--hl)}
+.tw.open{transform:rotate(90deg)}
+.tw.none{visibility:hidden}
+.it.par{background:var(--hl);font-weight:600}
+.sub2{margin-left:22px!important;padding-left:16px;border-left:2px solid var(--line);margin-left:10px}
+.sub2 .it{font-size:13px;padding:5px 8px}
+.plist{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.grp{background:var(--soft);font:600 13px Inter,sans-serif;color:var(--mute);padding:8px 14px;border-bottom:1px solid var(--line)}
+.pr{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px 9px 14px;border-bottom:1px solid var(--line)}
+.pr:last-child{border-bottom:0}
+.pr .no{color:var(--mute);font-variant-numeric:tabular-nums;text-align:right}
+.pr .tt{font-size:15px}
+.pr.isdone .tt{color:var(--mute);text-decoration:line-through}
+.stsel{font:600 13px Inter,sans-serif;border:0;border-radius:999px;padding:6px 10px;color:#1b1d22;cursor:pointer;min-height:32px}
+.upb{display:inline-flex;align-items:center;gap:5px;background:#d92d20;color:#fff;font:600 12.5px Inter,sans-serif;border-radius:999px;padding:6px 11px;white-space:nowrap}
+.upb svg{width:14px;height:14px}
+.pr.up{background:light-dark(#fff5f4,#2a1716)}
+.pr.up .tt{color:var(--mute)}
+.ut{display:block;font-size:12.5px;color:#d92d20;margin-top:3px}
+.vol{display:inline-block;font-size:12px;color:var(--acc);background:var(--hl);border-radius:5px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.tabs{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 14px;font:600 13.5px Inter,sans-serif;cursor:pointer;min-height:38px}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab.dn.on{background:#d92d20;border-color:#d92d20;color:#fff}
+.devtag{margin-left:auto;background:#ffffff26;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+.devs{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:4px;padding:2px 2px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.dv{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 6px;font:600 13px Inter,sans-serif;cursor:pointer;min-height:40px}
+.dv.on{background:var(--bar);border-color:var(--bar);color:#fff}
+.dv.hot{border-color:#d92d20;color:#d92d20}
+.dv.hot.on{background:#d92d20;color:#fff}
+.ico{width:18px;height:18px;flex:none;color:var(--acc)}
+.it.on .ico{color:#fff}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.tc{position:relative;border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);cursor:pointer;text-align:left;color:var(--ink);font:inherit;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.tc:hover{border-color:var(--acc);box-shadow:0 4px 18px #0001}
+.tc.top{border-color:#d92d20}
+.tchead{display:flex;gap:12px;align-items:center}
+.tbig{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;flex:none;background:var(--hl);color:var(--acc)}
+.tbig svg{width:34px;height:34px}
+.tc h3{margin:0;font-size:17px;line-height:1.2}
+.tmeta{font-size:12.5px;color:var(--mute)}
+.heat{display:flex;gap:3px;align-items:end;height:16px}
+.heat i{width:6px;border-radius:2px;background:var(--line)}
+.heat i.on{background:#d92d20}
+.why{font-size:14px;color:var(--mute);margin:0}
+.tl{margin:0;padding-left:18px;font-size:14px}
+.tl li{margin:2px 0}
+.tl li.dn{color:var(--mute);text-decoration:line-through}
+.tfoot{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);gap:8px;flex-wrap:wrap}
+.tc.top .tchead{padding-right:84px}
+.today{position:absolute;top:12px;right:12px;background:#d92d20;color:#fff;font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px}
+.thead h2{margin-bottom:4px}
+@keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes eq{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
+.a-game{animation:wig 1.6s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.a-update{animation:spin 3s linear infinite}
+.a-shield,.a-chip,.a-wifi{animation:pulse 2s ease-in-out infinite}
+.a-sound{animation:wig 1.2s ease-in-out infinite}
+.a-cloud,.a-gift{animation:bob 2.2s ease-in-out infinite}
+.a-phone,.a-bank,.a-card,.a-lock,.a-face{animation:pulse 2s ease-in-out infinite}
+.a-music rect{transform-origin:50% 100%;transform-box:fill-box;animation:eq 1s ease-in-out infinite}
+.a-music rect:nth-child(2){animation-delay:.2s}.a-music rect:nth-child(3){animation-delay:.4s}.a-music rect:nth-child(4){animation-delay:.1s}
+@media(prefers-reduced-motion:reduce){.tbig svg,.a-music rect{animation:none!important}}
+.dvnote{font-size:12.5px;color:var(--mute);padding:0 8px 8px}
+.src{color:var(--mute);font-size:13px;margin:-4px 0 12px}
+.note{color:var(--mute);font-size:13px;margin-top:18px}
+.empty{color:var(--mute);padding:20px 4px}
+@media(max-width:760px){.app{grid-template-columns:1fr;grid-template-rows:auto 1fr}nav{border-right:0;border-bottom:1px solid var(--line);max-height:38vh}main{padding-left:max(16px,env(safe-area-inset-left,0px))}h2{font-size:26px}}
+</style>
+<header>
+  <div class="logo">SA</div>
+  <div><h1>Social Analytic 360</h1><div class="sub">Computer &amp; home: pick a tab, then a folder, then a list</div></div>
+  <span class="devtag" id="devtag">Tab: Windows PC</span>
+  <input id="q" type="search" placeholder="Find a folder or list" style="margin-left:0">
+</header>
+<div class="app">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<script>
+{
+const ALL=
+[
+{"d": "Windows PC", "folders": [
+{"f": "Won't boot / black screen", "ph": 1, "items": [{"n": "Windows 11", "c": 0, "ex": [], "p": [["Won't start", ["Windows 11 stuck on \"Preparing Automatic Repair\" loop", "\"Automatic Repair couldn't repair your PC\" on Windows 11 (SrtTrail.txt)", "Windows 11 boot loop: PC keeps restarting before the login screen", "Windows 11 stuck on spinning dots at startup", "Windows 11 stuck on the motherboard/manufacturer logo after an update", "\"Boot device not found\" / \"No bootable device\" on a Windows 11 PC", "\"Reboot and select proper boot device\" on a Windows 11 PC", "Windows 11 boot error 0xc000000f (Boot Configuration Data missing)", "Windows 11 boot error 0xc0000225 \"Your PC needs to be repaired\"", "Windows 11 boot error 0xc000000e / 0xc0000098 (winload.efi)", "Windows 11 stuck at \"Getting Windows ready, don't turn off your computer\"", "Windows 11 stuck on \"Working on updates 100%\" or \"Undoing changes\"", "Windows 11 won't shut down or restarts instead of shutting down"]], ["Black screen", ["Windows 11 black screen with cursor after login", "Windows 11 black screen after an update", "Windows 11 black screen at startup but PC is on (fans running)", "Windows 11 desktop and taskbar not loading after sign-in (explorer.exe)", "Windows 11 black screen after sleep / PC won't wake up"]], ["Recovery tools", ["Boot Windows 11 into Safe Mode when the PC won't start", "Open the Windows 11 Recovery Environment (WinRE) on a PC that won't boot", "Run Startup Repair on Windows 11", "Uninstall a bad update from WinRE when Windows 11 won't boot", "Use System Restore from the boot menu on Windows 11", "Rebuild the Windows 11 bootloader with bootrec and bcdboot", "Windows 11 Quick Machine Recovery: what it is and how to turn it on"]]], "ic": "pc"}, {"n": "Windows 10", "c": 0, "ex": [], "p": [["Won't start / black screen", ["Windows 10 stuck on \"Preparing Automatic Repair\" loop", "Windows 10 boot loop after an update", "Windows 10 black screen with cursor after login", "Windows 10 stuck on \"Getting Windows ready\"", "Windows 10 stuck on the Welcome screen spinning", "Windows 10 boot error 0xc000000f (BCD missing)", "Windows 10 \"Automatic Repair couldn't repair your PC\"", "Boot Windows 10 into Safe Mode when F8 doesn't work", "Windows 10 black screen after sleep / won't wake up"]]], "ic": "pc"}]},
+{"f": "Blue screen (BSOD) error codes", "ph": 1, "items": [{"n": "Windows 11", "c": 0, "ex": [], "p": [["Read the crash first", ["Windows 11 new Black Screen of Death (\"Your device ran into a problem\"): read the stop code", "Find what caused a blue/black screen on Windows 11 (minidump, Reliability Monitor, WinDbg)"]], ["Stop codes", ["Fix CRITICAL_PROCESS_DIED blue screen on Windows 11", "Fix IRQL_NOT_LESS_OR_EQUAL blue screen on Windows 11", "Fix DRIVER_IRQL_NOT_LESS_OR_EQUAL blue screen on Windows 11", "Fix MEMORY_MANAGEMENT blue screen on Windows 11", "Fix PAGE_FAULT_IN_NONPAGED_AREA blue screen on Windows 11", "Fix SYSTEM_SERVICE_EXCEPTION blue screen on Windows 11", "Fix KERNEL_SECURITY_CHECK_FAILURE blue screen on Windows 11", "Fix DPC_WATCHDOG_VIOLATION blue screen on Windows 11", "Fix WHEA_UNCORRECTABLE_ERROR blue screen on Windows 11", "Fix VIDEO_TDR_FAILURE (nvlddmkm.sys / atikmpag.sys) blue screen on Windows 11", "Fix INACCESSIBLE_BOOT_DEVICE blue screen on Windows 11", "Fix UNEXPECTED_STORE_EXCEPTION blue screen on Windows 11", "Fix CLOCK_WATCHDOG_TIMEOUT blue screen on Windows 11", "Fix KMODE_EXCEPTION_NOT_HANDLED blue screen on Windows 11", "Fix SYSTEM_THREAD_EXCEPTION_NOT_HANDLED blue screen on Windows 11", "Fix CRITICAL_STRUCTURE_CORRUPTION blue screen on Windows 11", "Fix DRIVER_POWER_STATE_FAILURE blue screen on Windows 11", "Fix BAD_POOL_HEADER blue screen on Windows 11", "Fix NTFS_FILE_SYSTEM blue screen on Windows 11", "Fix KERNEL_DATA_INPAGE_ERROR blue screen on Windows 11", "Fix UNMOUNTABLE_BOOT_VOLUME blue screen on Windows 11", "Fix ATTEMPTED_WRITE_TO_READONLY_MEMORY blue screen on Windows 11", "Fix BAD_SYSTEM_CONFIG_INFO blue screen on Windows 11", "Fix HYPERVISOR_ERROR blue screen on Windows 11", "Fix ntoskrnl.exe blue screen on Windows 11"]], ["Patterns", ["Windows 11 blue screen only while gaming", "Windows 11 blue screen right after a driver update", "Windows 11 PC restarts randomly with no blue screen (Kernel-Power 41)"]]], "ic": "pc"}, {"n": "Windows 10", "c": 0, "ex": [], "p": [["Stop codes", ["Fix CRITICAL_PROCESS_DIED blue screen on Windows 10", "Fix IRQL_NOT_LESS_OR_EQUAL blue screen on Windows 10", "Fix MEMORY_MANAGEMENT blue screen on Windows 10", "Fix SYSTEM_SERVICE_EXCEPTION blue screen on Windows 10", "Fix KERNEL_SECURITY_CHECK_FAILURE blue screen on Windows 10", "Fix DPC_WATCHDOG_VIOLATION blue screen on Windows 10", "Fix PAGE_FAULT_IN_NONPAGED_AREA blue screen on Windows 10", "Fix VIDEO_TDR_FAILURE blue screen on Windows 10", "Fix INACCESSIBLE_BOOT_DEVICE blue screen on Windows 10", "Fix WHEA_UNCORRECTABLE_ERROR blue screen on Windows 10", "Windows 10 \"Your PC ran into a problem\" stuck at 0%", "Read a minidump to find the BSOD cause on Windows 10"]]], "ic": "pc"}]},
+{"f": "Windows Update", "ph": 1, "items": [{"n": "Windows 11", "c": 0, "ex": [], "p": [["Error codes", ["Windows 11 update error 0x80070002", "Windows 11 update error 0x800f0922", "Windows 11 update error 0x80073712", "Windows 11 update error 0x800f081f", "Windows 11 update error 0x80070643", "Windows 11 update error 0x8024a105", "Windows 11 update error 0x800f0831", "Windows 11 update error 0x8007000d", "Windows 11 update error 0x80070422 (update service disabled)"]], ["Stuck or failing", ["Windows 11 update stuck at 0% downloading", "Windows 11 update stuck installing at 99%", "Windows 11 stuck on \"Checking for updates\"", "Windows 11 \"We couldn't complete the updates, undoing changes\" loop", "Reset Windows Update components on Windows 11 (SoftwareDistribution)", "Windows 11 keeps asking to restart for the same update", "Windows 11 \"Your device is missing important security and quality fixes\""]], ["Control updates", ["Pause or stop Windows 11 updates", "Uninstall a recent Windows 11 update (KB)", "Install a Windows 11 update manually from the Microsoft Update Catalog", "Stop Windows 11 from installing drivers automatically", "\"Some settings are managed by your organization\" in Windows 11 Update", "Windows 11 optional preview updates: should you install them?", "Check which Windows 11 version you have (24H2, 25H2, 26H2)"]]], "apps": [{"n": "26H2 (2026 Update)", "c": 0, "ex": [], "p": [["Windows 11 2026 Update", ["Get the Windows 11 26H2 update now (enablement package)", "Windows 11 26H2 not showing in Windows Update", "Windows 11 26H2 failed to install: fixes", "Roll back Windows 11 26H2 to 25H2 within 10 days", "Why a Windows 11 26H1 (Snapdragon X2) PC can't get 26H2", "Windows 11 26H2 new features worth turning on"]]]}], "ic": "update"}, {"n": "Windows 10", "c": 0, "ex": [], "p": [["ESU (free updates to Oct 2027)", ["Windows 10 ESU extended to October 2027: enroll your PC", "Windows 10 ESU \"We can't enroll you right now\" error", "Windows 10 ESU \"Enroll now\" missing in Windows Update"]], ["Errors and stuck updates", ["Windows 10 update error 0x80070643", "Windows 10 update error 0x800f0922", "Windows 10 update error 0x80070002", "Windows 10 update stuck at 0% downloading", "Reset Windows Update components on Windows 10", "Windows 10 not getting updates: check you're on 22H2"]]], "ic": "update"}]},
+{"f": "Drivers", "ph": 1, "items": [{"n": "NVIDIA GeForce", "c": 0, "ex": [], "p": [["NVIDIA GeForce on Windows 11", ["Install NVIDIA GeForce drivers on Windows 11 (NVIDIA App)", "NVIDIA installer failed on Windows 11", "Clean install NVIDIA drivers with DDU on Windows 11", "Roll back an NVIDIA driver on Windows 11", "\"NVIDIA display settings are not available\" on Windows 11", "NVIDIA Control Panel missing on Windows 11", "Windows Update keeps replacing the NVIDIA driver on Windows 11", "NVIDIA GPU Code 43 in Device Manager on Windows 11", "\"Display driver nvlddmkm stopped responding and has recovered\" on Windows 11"]]], "ic": "chip"}, {"n": "AMD Radeon", "c": 0, "ex": [], "p": [["AMD Radeon on Windows 11", ["Install AMD Software: Adrenalin drivers on Windows 11", "AMD driver install Error 182 on Windows 11", "AMD Software won't open: version mismatch after Windows Update", "\"Driver timeout has been detected\" AMD Radeon on Windows 11", "Clean install AMD drivers with AMD Cleanup Utility or DDU", "AMD Radeon Code 43 on Windows 11"]]], "ic": "chip"}, {"n": "Intel graphics / Arc", "c": 0, "ex": [], "p": [["Intel graphics on Windows 11", ["Update Intel graphics drivers on Windows 11 (Intel Driver & Support Assistant)", "Intel driver \"not validated for this computer\" error", "Intel graphics stuck on Microsoft Basic Display Adapter on Windows 11", "Intel Arc driver install and Resizable BAR check on Windows 11"]]], "ic": "chip"}, {"n": "Realtek audio", "c": 0, "ex": [], "p": [["Realtek audio on Windows 11", ["Reinstall the Realtek audio driver on Windows 11", "Realtek Audio Console missing or not opening on Windows 11", "Realtek HD Audio Code 10 \"This device cannot start\" on Windows 11", "Front panel headphone jack not working (Realtek) on Windows 11"]]], "ic": "sound"}, {"n": "Device Manager (all devices)", "c": 0, "ex": [], "p": [["Device Manager on Windows 11", ["Wi-Fi/Ethernet driver missing after reinstalling Windows 11 (no internet to download it)", "Install missing drivers after a clean install of Windows 11", "Install AMD or Intel chipset drivers on Windows 11", "\"PCI Device\" / \"SM Bus Controller\" / Unknown device has no driver on Windows 11", "Device Manager Code 10 \"This device cannot start\" on Windows 11", "Device Manager Code 28 \"drivers not installed\" on Windows 11", "Device Manager Code 45 \"not connected to the computer\" on Windows 11", "Roll back any driver in Device Manager on Windows 11", "Back up and restore all drivers on Windows 11"]]], "ic": "chip"}]},
+{"f": "Sound", "ph": 2, "items": [{"n": "Windows 11", "c": 0, "ex": [], "p": [["No sound", ["No sound on Windows 11: full fix", "Windows 11 \"No audio output device is installed\"", "Windows 11 sound stopped working after an update", "Windows 11 \"Audio services not responding\"", "Windows 11 volume icon not working or greyed out", "HDMI/DisplayPort audio not working on Windows 11 (monitor or TV has no sound)"]], ["Headphones and mic", ["Headphones not detected on Windows 11", "Microphone not working on Windows 11", "Microphone too quiet on Windows 11 (mic boost)", "Hearing yourself / echo in the mic on Windows 11", "Bluetooth headphones connected but no sound on Windows 11", "Bluetooth headphones sound bad on Windows 11 (Hands-Free mode)"]], ["Sound quality and control", ["Windows 11 sound crackling or popping", "Windows 11 sound keeps cutting out", "Windows 11 volume too low (Loudness Equalization)", "Windows 11 keeps switching the audio output by itself", "Set a different audio output per app on Windows 11", "Turn on Dolby Atmos or Windows Sonic spatial sound on Windows 11"]]], "ic": "sound"}, {"n": "Windows 10", "c": 0, "ex": [], "p": [["Sound", ["No sound on Windows 10", "Windows 10 \"No audio output device is installed\"", "Microphone not working on Windows 10", "Headphones not detected on Windows 10", "HDMI audio not working on Windows 10", "Windows 10 \"Audio services not responding\"", "Windows 10 sound crackling", "Bluetooth headphones connected but no sound on Windows 10"]]], "ic": "sound"}]},
+{"f": "Display", "ph": 2, "items": [{"n": "Windows 11", "c": 0, "ex": [], "p": [["Display settings", ["Second monitor not detected on Windows 11", "Recommended resolution missing / stuck at low resolution on Windows 11", "Windows 11 stuck on Microsoft Basic Display Adapter (low resolution)", "Blurry text and wrong scaling on Windows 11", "Windows 11 screen flickering (software side)", "Windows 11 screen goes black for a second randomly", "Set the main display and extend vs duplicate on Windows 11", "Apps open on the wrong monitor on Windows 11", "Show the taskbar on only one monitor in Windows 11", "Windows 11 HDR looks washed out (and Auto HDR settings)", "Fix wrong colors / calibrate the display on Windows 11 (ICC profile)", "Night light not working on Windows 11", "Brightness slider missing on a Windows 11 desktop PC", "Windows 11 screen rotated sideways or upside down", "Windows 11 screen turns off too fast (screen timeout)"]]], "ic": "monitor"}, {"n": "Windows 10", "c": 0, "ex": [], "p": [["Display settings", ["Second monitor not detected on Windows 10", "Windows 10 stuck on low resolution", "Blurry text and scaling on Windows 10", "Windows 10 screen flickering", "Brightness option missing on Windows 10", "Night light not working on Windows 10"]]], "ic": "monitor"}]},
+{"f": "USB and Bluetooth", "ph": 1, "items": [{"n": "Windows 11", "c": 0, "ex": [], "p": [["USB", ["\"USB device not recognized\" on Windows 11", "\"Unknown USB Device (Device Descriptor Request Failed)\" on Windows 11", "USB ports not working on Windows 11", "USB devices keep disconnecting and reconnecting on Windows 11 (selective suspend)", "\"USB device over current status detected\" at startup", "USB flash drive not showing in File Explorer on Windows 11", "External hard drive not showing up on Windows 11", "USB drive is write protected on Windows 11", "Phone not showing in File Explorer over USB on Windows 11 (MTP)"]], ["Bluetooth", ["Bluetooth option missing in Windows 11 Settings", "Bluetooth won't turn on in Windows 11", "Bluetooth device won't pair with Windows 11", "Bluetooth keeps disconnecting on Windows 11", "Add Bluetooth to a desktop PC with a USB adapter (Windows 11)"]]], "ic": "usb"}, {"n": "Windows 10", "c": 0, "ex": [], "p": [["USB and Bluetooth", ["\"USB device not recognized\" on Windows 10", "Device Descriptor Request Failed on Windows 10", "USB drive not showing on Windows 10", "External hard drive not showing on Windows 10", "Bluetooth missing on Windows 10", "Bluetooth device won't connect on Windows 10"]]], "ic": "usb"}]},
+{"f": "Wi-Fi and Ethernet", "ph": 2, "items": [{"n": "Windows 11", "c": 0, "ex": [], "p": [["Wi-Fi", ["Wi-Fi option missing on Windows 11", "Wi-Fi adapter missing in Device Manager on Windows 11", "Windows 11 \"No internet, secured\"", "Windows 11 connected to Wi-Fi but no internet", "Windows 11 \"Can't connect to this network\"", "Wi-Fi keeps disconnecting on Windows 11", "Windows 11 can't see 5 GHz or Wi-Fi 6E (6 GHz) networks", "Internet slow on the Windows 11 PC but fine on the phone", "See a saved Wi-Fi password on Windows 11", "Mobile hotspot not working on Windows 11"]], ["Ethernet and network", ["Ethernet \"Unidentified network\" on Windows 11", "Ethernet \"doesn't have a valid IP configuration\" on Windows 11", "Ethernet speed stuck at 100 Mbps on Windows 11", "\"DNS server not responding\" on Windows 11", "Change DNS (and turn on DNS over HTTPS) on Windows 11", "Network reset on Windows 11", "Can't see other PCs or shared folders on the network in Windows 11", "Metered connection blocking downloads and updates on Windows 11"]]], "ic": "wifi"}, {"n": "Windows 10", "c": 0, "ex": [], "p": [["Network", ["Windows 10 \"No internet, secured\"", "Wi-Fi option missing on Windows 10", "Ethernet \"Unidentified network\" on Windows 10", "\"DNS server not responding\" on Windows 10", "Wi-Fi keeps disconnecting on Windows 10", "Network reset on Windows 10", "\"Doesn't have a valid IP configuration\" on Windows 10"]]], "ic": "wifi"}]},
+{"f": "Performance and storage", "ph": 2, "items": [{"n": "Windows 11", "c": 0, "ex": [], "p": [["Slow or frozen", ["Windows 11 100% disk usage", "Windows 11 high CPU usage (Service Host, System, Antimalware Service Executable)", "Windows 11 high RAM usage", "Windows 11 slow startup", "Windows 11 freezes randomly", "Windows 11 File Explorer slow or not responding", "Windows 11 Start menu not opening", "Windows 11 taskbar frozen or not working", "Windows 11 search not working", "Windows 11 Settings app won't open or crashes", "Disable startup apps on Windows 11", "Optimize Windows 11 for gaming (Game Mode, power plan, background apps)", "Set virtual memory (page file) on Windows 11"]], ["Storage", ["C drive full on Windows 11: free up space", "\"System & reserved\" taking huge space on Windows 11", "Delete Windows.old and temporary files on Windows 11", "Turn on Storage Sense on Windows 11", "Turn off hibernation to free space on Windows 11", "Extend the C drive in Disk Management on Windows 11", "Move installed apps to another drive on Windows 11"]], ["Repair", ["Repair Windows 11 with SFC and DISM", "Reset this PC on Windows 11 (keep my files)", "\"There was a problem resetting your PC\" on Windows 11"]]], "ic": "pc"}, {"n": "Windows 10", "c": 0, "ex": [], "p": [["Performance", ["Windows 10 100% disk usage", "Windows 10 high CPU usage", "Windows 10 slow startup", "C drive full on Windows 10", "Windows 10 Start menu not working", "Windows 10 taskbar frozen", "Windows 10 search not working", "Repair Windows 10 with SFC and DISM", "\"There was a problem resetting your PC\" on Windows 10"]]], "ic": "pc"}]},
+{"f": "Settings and hidden features", "ph": 3, "items": [{"n": "Windows 11", "c": 0, "ex": [], "p": [["Windows 11 settings and hidden features", ["Customize the Windows 11 right-click menu (new 2026 option)", "Move the Windows 11 taskbar to the top or side (2026 Update)", "Make the Windows 11 Start menu smaller (new Start layout)", "Turn off ads and recommendations in Windows 11", "Remove built-in bloatware apps from Windows 11", "Use AI actions in File Explorer on Windows 11", "Turn Recall on or off on a Windows 11 Copilot+ PC", "Remap or turn off the Copilot key on Windows 11", "Set up Dynamic Lighting for RGB devices on Windows 11", "Turn on the Ultimate Performance power plan on Windows 11", "Clipboard history on Windows 11 (Win + V)", "Record your screen with Snipping Tool on Windows 11", "Snap layouts and virtual desktops on Windows 11", "Back up Windows 11 settings and restore them on a new PC (Windows Backup)", "Turn on Windows Sandbox on Windows 11", "Windows 11 God Mode"]]], "ic": "pc"}]},
+{"f": "Security (Defender, BitLocker)", "ph": 2, "items": [{"n": "Windows 11", "c": 0, "ex": [], "p": [["BitLocker", ["BitLocker recovery key screen at startup on Windows 11: get past it", "BitLocker asks for the recovery key after a BIOS update or hardware change", "Turn off BitLocker / device encryption on Windows 11"]], ["Windows Security (Defender)", ["Windows Security app won't open or is blank on Windows 11", "Microsoft Defender won't turn on (\"Threat service has stopped\")", "\"Virus & threat protection is managed by your organization\" on Windows 11", "Defender quarantined a file: restore it and add an exclusion on Windows 11", "Run a Microsoft Defender Offline scan on Windows 11", "\"Local Security Authority protection is off\" warning on Windows 11", "Controlled folder access blocking files on Windows 11", "Smart App Control blocking apps on Windows 11", "\"Windows protected your PC\" SmartScreen: run the app anyway", "Allow an app through the firewall / reset firewall on Windows 11", "Remove fake virus warning pop-ups on Windows 11"]]], "ic": "shield"}]},
+{"f": "Windows 10 → 11", "ph": 2, "items": [{"n": "Upgrade Windows 10 to 11", "c": 0, "ex": [], "p": [["Upgrade", ["Upgrade Windows 10 to Windows 11 for free (2026)", "\"This PC doesn't currently meet Windows 11 system requirements\": fix", "Turn on TPM 2.0 (fTPM / Intel PTT) in BIOS for Windows 11", "Turn on Secure Boot and convert MBR to GPT (MBR2GPT) for Windows 11", "Install Windows 11 on an unsupported PC (registry method and risks)", "Windows 11 Installation Assistant error 0x8007007f", "Windows 11 upgrade error 0xc1900101 (driver problem)", "Windows 11 upgrade not showing in Windows Update", "Go back to Windows 10 from Windows 11 (10-day rollback)"]]], "ic": "update"}, {"n": "Clean install / reinstall Windows 11", "c": 0, "ex": [], "p": [["Clean install / reinstall", ["Make a Windows 11 bootable USB with the Media Creation Tool", "Clean install Windows 11 from USB (2026)", "Windows 11 setup \"We couldn't find any drives\" (Intel RST/VMD driver)", "\"Windows cannot be installed to this disk. The selected disk has an MBR partition table\"", "Windows 11 setup \"A media driver your computer needs is missing\"", "Windows 11 setup stuck on \"Let's connect you to a network\" (no Wi-Fi driver)", "Windows 11 not activated after reinstall (error 0xC004F213)", "Repair-install Windows 11 without losing files (in-place upgrade)"]]], "ic": "update"}]}
+]},
+{"d": "Windows laptops", "folders": [
+{"f": "Battery and charging", "ph": 1, "items": [{"n": "Dell", "c": 0, "ex": [], "ic": "laptop"}, {"n": "HP", "c": 0, "ex": [], "ic": "laptop"}, {"n": "Lenovo", "c": 0, "ex": [], "ic": "laptop"}, {"n": "ASUS", "c": 0, "ex": [], "ic": "laptop"}, {"n": "Acer", "c": 0, "ex": [], "ic": "laptop"}]},
+{"f": "Won't turn on / won't boot", "ph": 2, "items": [{"n": "Dell", "c": 0, "ex": [], "ic": "laptop"}, {"n": "HP", "c": 0, "ex": [], "ic": "laptop"}, {"n": "Lenovo", "c": 0, "ex": [], "ic": "laptop"}, {"n": "ASUS", "c": 0, "ex": [], "ic": "laptop"}, {"n": "Acer", "c": 0, "ex": [], "ic": "laptop"}]},
+{"f": "Wi-Fi and Bluetooth", "ph": 2, "items": [{"n": "Dell", "c": 0, "ex": [], "ic": "laptop"}, {"n": "HP", "c": 0, "ex": [], "ic": "laptop"}, {"n": "Lenovo", "c": 0, "ex": [], "ic": "laptop"}, {"n": "ASUS", "c": 0, "ex": [], "ic": "laptop"}, {"n": "Acer", "c": 0, "ex": [], "ic": "laptop"}]},
+{"f": "Keyboard and touchpad", "ph": 2, "items": [{"n": "Dell", "c": 0, "ex": [], "ic": "laptop"}, {"n": "HP", "c": 0, "ex": [], "ic": "laptop"}, {"n": "Lenovo", "c": 0, "ex": [], "ic": "laptop"}, {"n": "ASUS", "c": 0, "ex": [], "ic": "laptop"}, {"n": "Acer", "c": 0, "ex": [], "ic": "laptop"}]},
+{"f": "Display and brightness", "ph": 2, "items": [{"n": "Dell", "c": 0, "ex": [], "ic": "laptop"}, {"n": "HP", "c": 0, "ex": [], "ic": "laptop"}, {"n": "Lenovo", "c": 0, "ex": [], "ic": "laptop"}, {"n": "ASUS", "c": 0, "ex": [], "ic": "laptop"}, {"n": "Acer", "c": 0, "ex": [], "ic": "laptop"}]},
+{"f": "Sound, mic and webcam", "ph": 2, "items": [{"n": "Dell", "c": 0, "ex": [], "ic": "laptop"}, {"n": "HP", "c": 0, "ex": [], "ic": "laptop"}, {"n": "Lenovo", "c": 0, "ex": [], "ic": "laptop"}, {"n": "ASUS", "c": 0, "ex": [], "ic": "laptop"}, {"n": "Acer", "c": 0, "ex": [], "ic": "laptop"}]},
+{"f": "BIOS, recovery and reset", "ph": 2, "items": [{"n": "Dell", "c": 0, "ex": [], "ic": "laptop"}, {"n": "HP", "c": 0, "ex": [], "ic": "laptop"}, {"n": "Lenovo", "c": 0, "ex": [], "ic": "laptop"}, {"n": "ASUS", "c": 0, "ex": [], "ic": "laptop"}, {"n": "Acer", "c": 0, "ex": [], "ic": "laptop"}]},
+{"f": "Heat, fan and performance", "ph": 2, "items": [{"n": "Dell", "c": 0, "ex": [], "ic": "laptop"}, {"n": "HP", "c": 0, "ex": [], "ic": "laptop"}, {"n": "Lenovo", "c": 0, "ex": [], "ic": "laptop"}, {"n": "ASUS", "c": 0, "ex": [], "ic": "laptop"}, {"n": "Acer", "c": 0, "ex": [], "ic": "laptop"}]}
+]},
+{"d": "PC parts", "folders": [
+{"f": "RAM", "ph": 1, "items": [{"n": "PC won't boot after RAM upgrade", "c": 0, "ex": [], "ic": "chip"}, {"n": "DDR5 (XMP / EXPO)", "c": 0, "ex": [], "ic": "chip"}, {"n": "DDR4", "c": 0, "ex": [], "ic": "chip"}]},
+{"f": "Graphics card (GPU)", "ph": 1, "items": [{"n": "NVIDIA GeForce card", "c": 0, "ex": [], "ic": "chip"}, {"n": "AMD Radeon card", "c": 0, "ex": [], "ic": "chip"}, {"n": "New GPU installed, no display", "c": 0, "ex": [], "ic": "chip"}]},
+{"f": "SSD and hard drive", "ph": 1, "items": [{"n": "NVMe SSD", "c": 0, "ex": [], "ic": "chip"}, {"n": "SATA SSD / HDD", "c": 0, "ex": [], "ic": "chip"}, {"n": "Clone Windows to a new SSD", "c": 0, "ex": [], "ic": "chip"}]},
+{"f": "Motherboard and BIOS", "ph": 1, "items": [{"n": "ASUS", "c": 0, "ex": [], "ic": "chip"}, {"n": "MSI", "c": 0, "ex": [], "ic": "chip"}, {"n": "Gigabyte", "c": 0, "ex": [], "ic": "chip"}, {"n": "ASRock", "c": 0, "ex": [], "ic": "chip"}]},
+{"f": "CPU and cooling", "ph": 2, "items": [{"n": "Intel Core", "c": 0, "ex": [], "ic": "chip"}, {"n": "AMD Ryzen", "c": 0, "ex": [], "ic": "chip"}]},
+{"f": "Power supply", "ph": 2, "items": [{"n": "PC won't turn on / shuts off", "c": 0, "ex": [], "ic": "chip"}]},
+{"f": "New PC build first boot", "ph": 2, "items": [{"n": "New gaming PC build", "c": 0, "ex": [], "ic": "pc"}]}
+]},
+{"d": "Monitors", "folders": [
+{"f": "No signal and cables", "ph": 1, "items": [{"n": "HDMI", "c": 0, "ex": [], "ic": "monitor"}, {"n": "DisplayPort", "c": 0, "ex": [], "ic": "monitor"}, {"n": "USB-C / Thunderbolt", "c": 0, "ex": [], "ic": "monitor"}]},
+{"f": "Refresh rate, G-Sync and FreeSync", "ph": 1, "items": [{"n": "With NVIDIA GPU", "c": 0, "ex": [], "ic": "monitor"}, {"n": "With AMD GPU", "c": 0, "ex": [], "ic": "monitor"}]},
+{"f": "HDR and color", "ph": 2, "items": [{"n": "Gaming monitor (any brand)", "c": 0, "ex": [], "ic": "monitor"}]},
+{"f": "Flicker, lines and dead pixels", "ph": 2, "items": [{"n": "Gaming monitor (any brand)", "c": 0, "ex": [], "ic": "monitor"}]},
+{"f": "Monitor menu (OSD) and settings", "ph": 2, "items": [{"n": "Samsung Odyssey", "c": 0, "ex": [], "ic": "monitor"}, {"n": "LG UltraGear", "c": 0, "ex": [], "ic": "monitor"}, {"n": "ASUS ROG / TUF", "c": 0, "ex": [], "ic": "monitor"}, {"n": "Dell / Alienware", "c": 0, "ex": [], "ic": "monitor"}, {"n": "AOC / MSI", "c": 0, "ex": [], "ic": "monitor"}]}
+]},
+{"d": "Smart TV", "folders": [
+{"f": "Picture and display", "ph": 1, "items": [{"n": "Hisense VIDAA", "c": 0, "ex": [], "ic": "tv"}, {"n": "Hisense Google TV", "c": 0, "ex": [], "ic": "tv"}, {"n": "Samsung (Tizen)", "c": 0, "ex": [], "ic": "tv"}, {"n": "LG (webOS)", "c": 0, "ex": [], "ic": "tv"}, {"n": "Google TV (Sony, TCL)", "c": 0, "ex": [], "ic": "tv"}, {"n": "Roku TV", "c": 0, "ex": [], "ic": "tv"}, {"n": "Fire TV", "c": 0, "ex": [], "ic": "tv"}]},
+{"f": "Sound, soundbar and eARC", "ph": 2, "items": [{"n": "Hisense VIDAA", "c": 0, "ex": [], "ic": "tv"}, {"n": "Hisense Google TV", "c": 0, "ex": [], "ic": "tv"}, {"n": "Samsung (Tizen)", "c": 0, "ex": [], "ic": "tv"}, {"n": "LG (webOS)", "c": 0, "ex": [], "ic": "tv"}, {"n": "Google TV (Sony, TCL)", "c": 0, "ex": [], "ic": "tv"}, {"n": "Roku TV", "c": 0, "ex": [], "ic": "tv"}, {"n": "Fire TV", "c": 0, "ex": [], "ic": "tv"}]},
+{"f": "Wi-Fi and internet", "ph": 2, "items": [{"n": "Hisense VIDAA", "c": 0, "ex": [], "ic": "tv"}, {"n": "Hisense Google TV", "c": 0, "ex": [], "ic": "tv"}, {"n": "Samsung (Tizen)", "c": 0, "ex": [], "ic": "tv"}, {"n": "LG (webOS)", "c": 0, "ex": [], "ic": "tv"}, {"n": "Google TV (Sony, TCL)", "c": 0, "ex": [], "ic": "tv"}, {"n": "Roku TV", "c": 0, "ex": [], "ic": "tv"}, {"n": "Fire TV", "c": 0, "ex": [], "ic": "tv"}]},
+{"f": "Won't turn on / black screen", "ph": 2, "items": [{"n": "Hisense VIDAA", "c": 0, "ex": [], "ic": "tv"}, {"n": "Hisense Google TV", "c": 0, "ex": [], "ic": "tv"}, {"n": "Samsung (Tizen)", "c": 0, "ex": [], "ic": "tv"}, {"n": "LG (webOS)", "c": 0, "ex": [], "ic": "tv"}, {"n": "Google TV (Sony, TCL)", "c": 0, "ex": [], "ic": "tv"}, {"n": "Roku TV", "c": 0, "ex": [], "ic": "tv"}, {"n": "Fire TV", "c": 0, "ex": [], "ic": "tv"}]},
+{"f": "HDMI, game mode and inputs", "ph": 2, "items": [{"n": "Hisense VIDAA", "c": 0, "ex": [], "ic": "tv"}, {"n": "Hisense Google TV", "c": 0, "ex": [], "ic": "tv"}, {"n": "Samsung (Tizen)", "c": 0, "ex": [], "ic": "tv"}, {"n": "LG (webOS)", "c": 0, "ex": [], "ic": "tv"}, {"n": "Google TV (Sony, TCL)", "c": 0, "ex": [], "ic": "tv"}, {"n": "Roku TV", "c": 0, "ex": [], "ic": "tv"}, {"n": "Fire TV", "c": 0, "ex": [], "ic": "tv"}]},
+{"f": "Remote and voice", "ph": 2, "items": [{"n": "Hisense VIDAA", "c": 0, "ex": [], "ic": "tv"}, {"n": "Hisense Google TV", "c": 0, "ex": [], "ic": "tv"}, {"n": "Samsung (Tizen)", "c": 0, "ex": [], "ic": "tv"}, {"n": "LG (webOS)", "c": 0, "ex": [], "ic": "tv"}, {"n": "Google TV (Sony, TCL)", "c": 0, "ex": [], "ic": "tv"}, {"n": "Roku TV", "c": 0, "ex": [], "ic": "tv"}, {"n": "Fire TV", "c": 0, "ex": [], "ic": "tv"}]},
+{"f": "Storage, updates and software", "ph": 2, "items": [{"n": "Hisense VIDAA", "c": 0, "ex": [], "ic": "tv"}, {"n": "Hisense Google TV", "c": 0, "ex": [], "ic": "tv"}, {"n": "Samsung (Tizen)", "c": 0, "ex": [], "ic": "tv"}, {"n": "LG (webOS)", "c": 0, "ex": [], "ic": "tv"}, {"n": "Google TV (Sony, TCL)", "c": 0, "ex": [], "ic": "tv"}, {"n": "Roku TV", "c": 0, "ex": [], "ic": "tv"}, {"n": "Fire TV", "c": 0, "ex": [], "ic": "tv"}]},
+{"f": "Screen mirroring and casting", "ph": 2, "items": [{"n": "Hisense VIDAA", "c": 0, "ex": [], "ic": "tv"}, {"n": "Hisense Google TV", "c": 0, "ex": [], "ic": "tv"}, {"n": "Samsung (Tizen)", "c": 0, "ex": [], "ic": "tv"}, {"n": "LG (webOS)", "c": 0, "ex": [], "ic": "tv"}, {"n": "Google TV (Sony, TCL)", "c": 0, "ex": [], "ic": "tv"}, {"n": "Roku TV", "c": 0, "ex": [], "ic": "tv"}, {"n": "Fire TV", "c": 0, "ex": [], "ic": "tv"}]},
+{"f": "Settings and hidden features", "ph": 2, "items": [{"n": "Hisense VIDAA", "c": 0, "ex": [], "ic": "tv"}, {"n": "Hisense Google TV", "c": 0, "ex": [], "ic": "tv"}, {"n": "Samsung (Tizen)", "c": 0, "ex": [], "ic": "tv"}, {"n": "LG (webOS)", "c": 0, "ex": [], "ic": "tv"}, {"n": "Google TV (Sony, TCL)", "c": 0, "ex": [], "ic": "tv"}, {"n": "Roku TV", "c": 0, "ex": [], "ic": "tv"}, {"n": "Fire TV", "c": 0, "ex": [], "ic": "tv"}]}
+]},
+{"d": "Routers & internet", "folders": [
+{"f": "Router setup and admin page", "ph": 1, "items": [{"n": "TP-Link (Archer / Deco)", "c": 0, "ex": [], "ic": "wifi"}, {"n": "Netgear (Nighthawk / Orbi)", "c": 0, "ex": [], "ic": "wifi"}, {"n": "ASUS", "c": 0, "ex": [], "ic": "wifi"}, {"n": "Google Nest Wifi", "c": 0, "ex": [], "ic": "wifi"}, {"n": "eero", "c": 0, "ex": [], "ic": "wifi"}, {"n": "ISP routers (Xfinity, Spectrum, BT, Starlink)", "c": 0, "ex": [], "ic": "wifi"}]},
+{"f": "Slow internet and Wi-Fi drops", "ph": 2, "items": [{"n": "TP-Link (Archer / Deco)", "c": 0, "ex": [], "ic": "wifi"}, {"n": "Netgear (Nighthawk / Orbi)", "c": 0, "ex": [], "ic": "wifi"}, {"n": "ASUS", "c": 0, "ex": [], "ic": "wifi"}, {"n": "Google Nest Wifi", "c": 0, "ex": [], "ic": "wifi"}, {"n": "eero", "c": 0, "ex": [], "ic": "wifi"}, {"n": "ISP routers (Xfinity, Spectrum, BT, Starlink)", "c": 0, "ex": [], "ic": "wifi"}]},
+{"f": "Wi-Fi name, password and security", "ph": 2, "items": [{"n": "TP-Link (Archer / Deco)", "c": 0, "ex": [], "ic": "wifi"}, {"n": "Netgear (Nighthawk / Orbi)", "c": 0, "ex": [], "ic": "wifi"}, {"n": "ASUS", "c": 0, "ex": [], "ic": "wifi"}, {"n": "Google Nest Wifi", "c": 0, "ex": [], "ic": "wifi"}, {"n": "eero", "c": 0, "ex": [], "ic": "wifi"}, {"n": "ISP routers (Xfinity, Spectrum, BT, Starlink)", "c": 0, "ex": [], "ic": "wifi"}]},
+{"f": "Mesh and extenders", "ph": 2, "items": [{"n": "TP-Link (Archer / Deco)", "c": 0, "ex": [], "ic": "wifi"}, {"n": "Netgear (Nighthawk / Orbi)", "c": 0, "ex": [], "ic": "wifi"}, {"n": "ASUS", "c": 0, "ex": [], "ic": "wifi"}, {"n": "Google Nest Wifi", "c": 0, "ex": [], "ic": "wifi"}, {"n": "eero", "c": 0, "ex": [], "ic": "wifi"}, {"n": "ISP routers (Xfinity, Spectrum, BT, Starlink)", "c": 0, "ex": [], "ic": "wifi"}]},
+{"f": "Port forwarding, DNS and advanced", "ph": 2, "items": [{"n": "TP-Link (Archer / Deco)", "c": 0, "ex": [], "ic": "wifi"}, {"n": "Netgear (Nighthawk / Orbi)", "c": 0, "ex": [], "ic": "wifi"}, {"n": "ASUS", "c": 0, "ex": [], "ic": "wifi"}, {"n": "Google Nest Wifi", "c": 0, "ex": [], "ic": "wifi"}, {"n": "eero", "c": 0, "ex": [], "ic": "wifi"}, {"n": "ISP routers (Xfinity, Spectrum, BT, Starlink)", "c": 0, "ex": [], "ic": "wifi"}]},
+{"f": "Firmware, reset and lights", "ph": 2, "items": [{"n": "TP-Link (Archer / Deco)", "c": 0, "ex": [], "ic": "wifi"}, {"n": "Netgear (Nighthawk / Orbi)", "c": 0, "ex": [], "ic": "wifi"}, {"n": "ASUS", "c": 0, "ex": [], "ic": "wifi"}, {"n": "Google Nest Wifi", "c": 0, "ex": [], "ic": "wifi"}, {"n": "eero", "c": 0, "ex": [], "ic": "wifi"}, {"n": "ISP routers (Xfinity, Spectrum, BT, Starlink)", "c": 0, "ex": [], "ic": "wifi"}]},
+{"f": "Internet outages", "ph": 2, "items": [{"n": "TP-Link (Archer / Deco)", "c": 0, "ex": [], "ic": "wifi"}, {"n": "Netgear (Nighthawk / Orbi)", "c": 0, "ex": [], "ic": "wifi"}, {"n": "ASUS", "c": 0, "ex": [], "ic": "wifi"}, {"n": "Google Nest Wifi", "c": 0, "ex": [], "ic": "wifi"}, {"n": "eero", "c": 0, "ex": [], "ic": "wifi"}, {"n": "ISP routers (Xfinity, Spectrum, BT, Starlink)", "c": 0, "ex": [], "ic": "wifi"}]}
+]},
+{"d": "Printers", "folders": [
+{"f": "Printer offline", "ph": 1, "items": [{"n": "HP", "c": 0, "ex": [], "ic": "printer"}, {"n": "Canon", "c": 0, "ex": [], "ic": "printer"}, {"n": "Epson", "c": 0, "ex": [], "ic": "printer"}, {"n": "Brother", "c": 0, "ex": [], "ic": "printer"}]},
+{"f": "Wi-Fi setup", "ph": 2, "items": [{"n": "HP", "c": 0, "ex": [], "ic": "printer"}, {"n": "Canon", "c": 0, "ex": [], "ic": "printer"}, {"n": "Epson", "c": 0, "ex": [], "ic": "printer"}, {"n": "Brother", "c": 0, "ex": [], "ic": "printer"}]},
+{"f": "Driver and scanning", "ph": 2, "items": [{"n": "HP", "c": 0, "ex": [], "ic": "printer"}, {"n": "Canon", "c": 0, "ex": [], "ic": "printer"}, {"n": "Epson", "c": 0, "ex": [], "ic": "printer"}, {"n": "Brother", "c": 0, "ex": [], "ic": "printer"}]},
+{"f": "Paper jam and print quality", "ph": 2, "items": [{"n": "HP", "c": 0, "ex": [], "ic": "printer"}, {"n": "Canon", "c": 0, "ex": [], "ic": "printer"}, {"n": "Epson", "c": 0, "ex": [], "ic": "printer"}, {"n": "Brother", "c": 0, "ex": [], "ic": "printer"}]},
+{"f": "Ink, toner and cartridges", "ph": 2, "items": [{"n": "HP", "c": 0, "ex": [], "ic": "printer"}, {"n": "Canon", "c": 0, "ex": [], "ic": "printer"}, {"n": "Epson", "c": 0, "ex": [], "ic": "printer"}, {"n": "Brother", "c": 0, "ex": [], "ic": "printer"}]}
+]},
+{"d": "Smart home", "folders": [
+{"f": "Echo and Alexa devices", "ph": 1, "items": [{"n": "Echo Dot / Echo", "c": 0, "ex": [], "ic": "home"}, {"n": "Echo Show", "c": 0, "ex": [], "ic": "home"}]},
+{"f": "Google Home and Nest", "ph": 1, "items": [{"n": "Nest Mini / Audio", "c": 0, "ex": [], "ic": "home"}, {"n": "Nest Hub", "c": 0, "ex": [], "ic": "home"}]},
+{"f": "Smart plugs and bulbs", "ph": 2, "items": [{"n": "TP-Link Tapo / Kasa", "c": 0, "ex": [], "ic": "home"}, {"n": "Amazon smart plug", "c": 0, "ex": [], "ic": "home"}, {"n": "Philips Hue", "c": 0, "ex": [], "ic": "home"}, {"n": "Wyze", "c": 0, "ex": [], "ic": "home"}]},
+{"f": "Security cameras and CCTV", "ph": 1, "items": [{"n": "Ring", "c": 0, "ex": [], "ic": "home"}, {"n": "Blink", "c": 0, "ex": [], "ic": "home"}, {"n": "Wyze", "c": 0, "ex": [], "ic": "home"}, {"n": "TP-Link Tapo", "c": 0, "ex": [], "ic": "home"}, {"n": "eufy", "c": 0, "ex": [], "ic": "home"}, {"n": "Hikvision / Dahua CCTV (DVR/NVR)", "c": 0, "ex": [], "ic": "home"}]},
+{"f": "Video doorbells", "ph": 2, "items": [{"n": "Ring Doorbell", "c": 0, "ex": [], "ic": "home"}, {"n": "Google Nest Doorbell", "c": 0, "ex": [], "ic": "home"}]},
+{"f": "Matter and pairing", "ph": 2, "items": [{"n": "Matter devices", "c": 0, "ex": [], "ic": "home"}]}
+]},
+{"d": "Keyboard / mouse / webcam", "folders": [
+{"f": "Keyboard", "ph": 1, "items": [{"n": "USB keyboard not working on Windows 11", "c": 0, "ex": [], "ic": "keyboard"}, {"n": "Wireless / Bluetooth keyboard", "c": 0, "ex": [], "ic": "keyboard"}, {"n": "Logitech", "c": 0, "ex": [], "ic": "keyboard"}, {"n": "Razer / Corsair", "c": 0, "ex": [], "ic": "keyboard"}]},
+{"f": "Mouse", "ph": 1, "items": [{"n": "USB mouse", "c": 0, "ex": [], "ic": "keyboard"}, {"n": "Wireless / Bluetooth mouse", "c": 0, "ex": [], "ic": "keyboard"}, {"n": "Logitech", "c": 0, "ex": [], "ic": "keyboard"}, {"n": "Razer / Corsair", "c": 0, "ex": [], "ic": "keyboard"}]},
+{"f": "Webcam", "ph": 2, "items": [{"n": "USB webcam on Windows 11", "c": 0, "ex": [], "ic": "cam"}, {"n": "Logitech webcam", "c": 0, "ex": [], "ic": "cam"}, {"n": "Phone as webcam on Windows 11", "c": 0, "ex": [], "ic": "cam"}]}
+]},
+{"d": "Trending", "note": "Hot Social Analytic 360 trends from Microsoft release health and tech news (checked Dec 5, 2026).", "folders": [
+{"f": "Hot right now", "ph": 1, "items": [{"n": "Memory Integrity turned on by itself", "c": 0, "ex": [], "p": [[null, [{"t": "Memory Integrity turned on after the Windows 11 update: check it and the FPS impact", "u": []}, {"t": "Turn off Memory Integrity (Core isolation) on Windows 11", "u": []}, {"t": "\"A driver can't load on this device\" on Windows 11", "u": []}, {"t": "Memory Integrity greyed out: find and remove incompatible drivers on Windows 11", "u": []}, {"t": "Windows 11 PC crashes at boot after Memory Integrity was turned on", "u": []}]]], "ic": "shield", "dev": "Windows 11 PC", "since": "Oct 28, 2026", "heat": 5, "why": "The October preview and November update (KB5132061) switch Memory Integrity on for more PCs. Gamers see FPS drops and old drivers get blocked.", "today": true}, {"n": "November update KB5132061 won't install", "c": 0, "ex": [], "p": [[null, [{"t": "Windows 11 KB5132061 error 0x800f0993", "u": []}, {"t": "Windows 11 KB5132061 error 0x80070306", "u": []}, {"t": "Windows 11 KB5132061 error 0x800f0989", "u": []}, {"t": "Windows 11 November update fails at 99% and rolls back", "u": []}, {"t": "Install KB5132061 manually from the Microsoft Update Catalog", "u": []}]]], "ic": "update", "dev": "Windows 11 PC", "since": "Nov 10, 2026", "heat": 4, "why": "Microsoft confirmed the November Patch Tuesday update fails on some PCs, often at 99%, with three error codes.", "today": true}, {"n": "Windows 11 26H2 now installs itself", "c": 0, "ex": [], "p": [[null, [{"t": "Windows 11 26H2 installed by itself: what changed", "u": []}, {"t": "Stay on Windows 11 25H2 and block the 26H2 upgrade", "u": []}, {"t": "Windows 11 24H2 Home/Pro out of support: move to 26H2", "u": []}, {"t": "Problems after the automatic Windows 11 26H2 install: fixes", "u": []}]]], "ic": "update", "dev": "Windows 11 PC", "since": "Nov 18, 2026", "heat": 4, "why": "26H2 started auto-installing on eligible PCs, and 24H2 Home/Pro stopped getting updates on Oct 13, 2026."}, {"n": "USB headset / DAC no sound (Code 10)", "c": 0, "ex": [], "p": [[null, [{"t": "USB headset no sound after Windows 11 update (Code 10)", "u": []}, {"t": "USB DAC only works in stereo (8-channel / 3D audio broken) on Windows 11", "u": []}, {"t": "Get the November fix to restore USB audio on Windows 11", "u": []}]]], "ic": "sound", "dev": "Windows 11 PC", "since": "Sep 8, 2026", "heat": 3, "why": "A September update broke USB Audio Class 1.0 headsets and DACs. Fixed in KB5132061, but people still search it."}, {"n": "Secure Boot certificates expiring", "c": 0, "ex": [], "p": [[null, [{"t": "Check if your Windows 11 PC has the new 2023 Secure Boot certificates", "u": []}, {"t": "Secure Boot certificate update failed: update the motherboard BIOS", "u": []}, {"t": "PC won't boot after the Secure Boot certificate update", "u": []}, {"t": "Secure Boot shows Off or Unsupported in System Information", "u": []}]]], "ic": "shield", "dev": "Windows 11 / 10 PC", "since": "Jun 2026", "heat": 3, "why": "The 2011 Secure Boot certificates began expiring in June 2026. Some PCs need a BIOS update to take the new 2023 ones."}]}
+]}
+];
+let CUR=0,DATA=ALL[0].folders;
+const PROB=["Can't log in to {n} or forgot the password","{n} verification code not coming","{n} two-step, authenticator or passkey problems","{n} account hacked, how to get it back","{n} account banned, disabled or suspended","Delete or deactivate your {n} account","Change the email or phone on your {n} account","Cancel a {n} subscription and get a refund","{n} payment failed or card declined","Link or unlink your {n} account","{n} privacy settings","Download your {n} data","{n} not working or crashing","{n} notifications not working","{n} storage full"];
+const DEV=[["iPhone","iPhone"],["Android","Android"],["Computer","Computer"],["Watch","Smart watch"],["TV","TV & streaming"],["Gaming","Gaming"]];
+const ST=["To do","Idea","Researched","Script","Made"];
+const STC={"To do":"#eceef1","Idea":"#dbe7ff","Researched":"#fff0c2","Script":"#ffe0c7","Made":"#c9f0d8"};
+const PHC={1:"#ffd4d4",2:"#ffe0c7",3:"#fff0c2",4:"#e5e7eb"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let st={};try{st=JSON.parse(localStorage.getItem("sa360-base")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("sa360-base",JSON.stringify(st))}catch(e){}};
+let open=new Set([0]),xo=new Set(["0-0"]),sel={f:0,i:0,a:-1};
+const key=(f,i,p,d,a=-1)=>`${DATA[f].items[i].n}${a>=0?'>'+DATA[f].items[i].apps[a].n:''}|${p}|${d}`;
+const PR=f=>DATA[f].prob||PROB;const DV=(f,i)=>DATA[f].items[i].dev||DATA[f].dev;
+const made0=(f,i)=>{let n=0,t=0;PR(f).forEach((p,pi)=>DV(f,i).forEach(d=>{t++;if(st[key(f,i,pi,d)]==="Made")n++}));return [n,t]};
+const made=(f,i)=>{const it=DATA[f].items[i];let n=0,t=0;const go=(a)=>{const base=`${ALL[CUR].d}/${it.n}${a>=0?">"+it.apps[a].n:""}`;plist(f,i,a).forEach(([g,l])=>l.forEach(q=>{const o=typeof q==="string"?{t:q,u:[]}:q;t++;if((o.u&&o.u.length)||st[base+"#"+o.t]==="Done")n++}))};go(-1);(it.apps||[]).forEach((x,a)=>go(a));return [n,t]};
+const ICO={pc:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',monitor:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M9 21h6M12 17v4"/>',update:'<path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/>',chip:'<rect x="7" y="7" width="10" height="10" rx="1"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/>',sound:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/>',usb:'<path d="M12 3v14M9 6l3-3 3 3M7 11v2l5 3M17 9v3l-5 3"/><circle cx="12" cy="19" r="2"/>',wifi:'<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r=".8"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',laptop:'<rect x="5" y="5" width="14" height="10" rx="1"/><path d="M2 19h20l-2-4H4z"/>',tv:'<rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8M9 2l3 3 3-3"/>',printer:'<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',home:'<path d="M3 11l9-7 9 7M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',keyboard:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',cam:'<circle cx="12" cy="10" r="6"/><circle cx="12" cy="10" r="2"/><path d="M8 21h8M12 16v5"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',face:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="9.5" cy="10" r=".6"/><circle cx="14.5" cy="10" r=".6"/><path d="M9 15c1.5 1.2 4.5 1.2 6 0"/>',music:'<rect x="4" y="8" width="3" height="12" rx="1"/><rect x="9" y="4" width="3" height="16" rx="1"/><rect x="14" y="10" width="3" height="10" rx="1"/><rect x="19" y="6" width="3" height="14" rx="1"/>',gift:'<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18M12 9v12M12 9c-2-4-6-4-6-1s4 1 6 1zm0 0c2-4 6-4 6-1s-4 1-6 1z"/>',card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',game:'<path d="M6 9h4M8 7v4M15 10h.01M18 8h.01"/><rect x="2" y="5" width="20" height="10" rx="5"/>',phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',cloud:'<path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 7 18z"/>',bank:'<path d="M3 10l9-5 9 5M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/>'};
+const icon=k=>k&&ICO[k]?`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>`:"";
+const left1=(f,i,a)=>{const it=DATA[f].items[i];const x=a>=0?it.apps[a]:it;if(!x.p)return "–";const base=`${ALL[CUR].d}/${it.n}${a>=0?">"+it.apps[a].n:""}`;let n=0;plist(f,i,a).forEach(([g,l])=>l.forEach(q=>{const o=typeof q==="string"?{t:q,u:[]}:q;if(!((o.u&&o.u.length)||st[base+"#"+o.t]==="Done"))n++}));return n};
+const leftAll=(f,i)=>{const it=DATA[f].items[i];let n=0,any=false;[-1,...(it.apps||[]).map((x,a)=>a)].forEach(a=>{const v=left1(f,i,a);if(v!=="–"){n+=v;any=true}});return any?n:"–"};
+function nav(){
+  const q=$("q").value.trim().toLowerCase();
+  $("nav").innerHTML=`<div class="devs">${ALL.map((D,di)=>`<button class="dv ${D.d==="Trending"?"hot":""} ${di===CUR?"on":""}" data-dv="${di}">${D.d==="Trending"?"":""}${esc(D.d)}</button>`).join("")}</div>${ALL[CUR].note?`<div class="dvnote">${esc(ALL[CUR].note)}</div>`:""}<div class="root">${esc(ALL[CUR].d)} · ${DATA.length} folder${DATA.length>1?"s":""}</div>`+DATA.map((F,f)=>{
+    const its=F.items.map((x,i)=>({x,i})).filter(o=>!q||o.x.n.toLowerCase().includes(q));
+    if(q&&!its.length)return "";
+    const isOpen=q||open.has(f);
+    return `<button class="fold ${isOpen?"open":""}" data-f="${f}"><span class="ar">›</span><span class="nm">${esc(F.f)}</span><span class="ph" style="background:${PHC[F.ph]}">P${F.ph}</span></button>`+
+      (isOpen?`<div class="items">${its.map(o=>{const k=f+"-"+o.i,has=!!o.x.apps,ex=has&&(xo.has(k)||q&&o.x.apps.some(a=>a.n.toLowerCase().includes(q))),me=sel.f===f&&sel.i===o.i;
+      return `<div class="row"><button class="tw ${has?"":"none"} ${ex?"open":""}" data-t="${k}" aria-label="Show or hide apps">›</button><button class="it ${me&&sel.a<0?"on":me?"par":""}" data-f="${f}" data-i="${o.i}"><span style="display:flex;gap:8px;align-items:center">${icon(o.x.ic)}${esc(o.x.n)}</span><span class="c" title="Topics still to make">${leftAll(f,o.i)}</span></button></div>${ex?`<div class="sub2">${o.x.apps.map((a,ai)=>`<button class="it ${me&&sel.a===ai?"on":""}" data-f="${f}" data-i="${o.i}" data-a="${ai}"><span>${esc(a.n)}</span><span class="c" title="Topics still to make">${left1(f,o.i,ai)}</span></button>`).join("")}</div>`:""}`}).join("")}</div>`:"");
+  }).join("")||`<div class="empty">Nothing matches. Clear the search.</div>`;
+}
+function folderView(f){
+  const F=DATA[f],tot=F.items.reduce((a,x)=>a+x.c,0),zero=F.items.filter(x=>!x.c).length;
+  $("main").innerHTML=`<div class="crumb">Social Analytic 360 / ${esc(F.f)}</div><h2>${esc(F.f)}</h2>
+  <div class="facts"><div class="fact"><b>${F.items.length}</b><span>lists</span></div><div class="fact"><b>${tot}</b><span>videos already on the channel</span></div><div class="fact"><b>${zero}</b><span>with no video yet</span></div><div class="fact"><b>Phase ${F.ph}</b><span>in the work order</span></div></div>
+  <div class="grid">${F.items.map((x,i)=>{const [m,t]=made(f,i);return `<button class="card" data-f="${f}" data-i="${i}"><b>${esc(x.n)}</b><span>${x.c} ${esc(ALL[CUR].d)} videos · ${m} of ${t} topics done</span><div class="meter"><i style="width:${t?m/t*100:0}%"></i></div></button>`}).join("")}</div>`;
+}
+let tab="todo";const SS=["Pending","In progress","Done"],SSC={"Pending":"#eceef1","In progress":"#fff0c2","Done":"#c9f0d8"};
+const plist=(f,i,a)=>{const it=DATA[f].items[i],x=a>=0?it.apps[a]:it;const nm=x.n.replace(/ \(postponed\)$/,"");return x.p||[]};
+function itemView(f,i){
+  const F=DATA[f],it=F.items[i],a=it.apps?sel.a:-1,x=a>=0?it.apps[a]:it,P=plist(f,i,a);
+  const base=`${ALL[CUR].d}/${it.n}${a>=0?">"+x.n:""}`;let n=0,done=0;
+  const TICK='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
+  const all=[];P.forEach(([g,list])=>list.forEach(q=>{const o=typeof q==="string"?{t:q,u:[]}:q,k=base+"#"+o.t,up=!!(o.u&&o.u.length),v=up?"Done":(st[k]||"Pending");all.push({g,o,k,up,v})}));
+  n=all.length;done=all.filter(r=>r.v==="Done").length;
+  const show=all.filter(r=>tab==="done"?r.v==="Done":r.v!=="Done");let num=0,lastG=null;
+  const rows=show.map(r=>{let head="";if(r.g&&r.g!==lastG){head=`<div class="grp">${esc(r.g)}</div>`;lastG=r.g}num++;
+    const right=r.up?`<span class="upb" title="Already uploaded">${TICK}Done</span>`:`<select class="stsel" data-k="${esc(r.k)}" aria-label="Status" style="background:${SSC[r.v]}">${SS.map(s=>`<option ${s===r.v?"selected":""}>${s}</option>`).join("")}</select>`;
+    return head+`<div class="pr ${r.up?"up":r.v==="Done"?"isdone":""}"><span class="no">${num}.</span><span class="tt">${esc(r.o.t)}${r.o.v?`<span class="vol">${esc(r.o.v)}</span>`:""}${r.up?`<span class="ut">Already uploaded: ${esc(r.o.u[0])}${r.o.u.length>1?` (+${r.o.u.length-1} more)`:""}</span>`:""}</span>${right}</div>`}).join("")||`<div class="empty" style="padding:18px">${tab==="done"?"Nothing done yet.":"Everything here is done."}</div>`;
+  const tabs=`<div class="tabs"><button class="tab ${tab==="todo"?"on":""}" data-tab="todo">To do (${n-done})</button><button class="tab dn ${tab==="done"?"on":""}" data-tab="done">Done (${done})</button></div>`;
+  $("main").innerHTML=`<div class="crumb">Social Analytic 360 / <button data-folder="${f}">${esc(F.f)}</button>${a>=0?` / <button data-acct="1">${esc(it.n)}</button>`:""}</div><h2>${esc(x.n)}</h2>
+  ${it.apps?`<div class="apps"><h3>${F.f==="Console Accounts"?'Versions inside '+esc(it.n):'Versions inside '+esc(it.n)}. Tap one to see its topic list</h3><div class="chips"><button class="chip ${a<0?"on":""}" data-a="-1">${esc(it.n)} itself<small>${left1(f,i,-1)}</small></button>${it.apps.map((p,pi)=>`<button class="chip ${a===pi?"on":""}" data-a="${pi}">${esc(p.n)}<small>${left1(f,i,pi)}</small></button>`).join("")}</div></div>`:""}
+  <div class="facts"><div class="fact"><b>${n}</b><span>problem topics</span></div><div class="fact"><b>${done}</b><span>done</span></div><div class="fact"><b>${n-done}</b><span>still to make</span></div><div class="fact"><b>${x.c}</b><span>${ALL[CUR].d==="Trending"?"videos already on the channel":esc(ALL[CUR].d)+" videos on the channel"}</span></div></div>
+  <p class="src">${ALL[CUR].d==="Trending"?"Trend found in Microsoft release health and this week's tech news. Only the PC and home device side is listed; app and account parts go to Tech Analytics 360, game crashes to FixSonic.":x.p?esc(ALL[CUR].d)+" list. Real problems people hit (Microsoft release health, Q&amp;A, Reddit, news) plus what they search. Done marks come from the uploaded-video list once it's added.":"Not researched yet. Gets its own deep list when we reach it."}</p>
+  ${P.length?`${tabs}<div class="plist">${rows}</div>`:`<div class="empty">Not researched yet. Type "next" to Claude when it's this list's turn.</div>`}
+  ${x.ex.length?`<div class="done" style="margin-top:16px"><h3>Already on the channel, for example</h3><ul>${x.ex.map(e=>`<li>${esc(e)}</li>`).join("")}</ul></div>`:""}`;
+}
+function trendView(){
+  const F=DATA[0];
+  $("main").innerHTML=`<div class="thead"><div class="crumb">Social Analytic 360 / Trending</div><h2>What's hot right now</h2><p class="src">${esc(ALL[CUR].note||"")} Tap a card to open its full list. Ask Claude to update trending for fresh trends.</p></div>
+  <div class="tgrid">${F.items.map((x,i)=>{const P=x.p||[];const all=[];P.forEach(([g,l])=>l.forEach(q=>all.push(q)));const base=`Trending/${x.n}`;
+    const isDone=q=>(q.u&&q.u.length)||st[base+"#"+q.t]==="Done";const left=all.filter(q=>!isDone(q)).length;
+    return `<button class="tc ${x.today?"top":""}" data-f="0" data-i="${i}">${x.today?'<span class="today">Make today</span>':""}
+    <div class="tchead"><div class="tbig">${(icon(x.ic)||"").replace('class="ico"',`class="a-${x.ic}"`)}</div><div><h3>${esc(x.n)}</h3><div class="tmeta">${esc(x.dev||"")} · since ${esc(x.since||"")}</div></div></div>
+    <div class="tfoot"><span style="display:flex;gap:8px;align-items:center">Heat <span class="heat">${[1,2,3,4,5].map(k=>`<i class="${k<=x.heat?"on":""}" style="height:${4+k*2.4}px"></i>`).join("")}</span></span><span>${x.c} on the channel · ${left} to make</span></div>
+    <p class="why">${esc(x.why||"")}</p>
+    <ol class="tl">${all.slice(0,4).map(q=>`<li class="${isDone(q)?"dn":""}">${esc(q.t)}</li>`).join("")}</ol>
+    ${all.length>4?`<div class="tmeta">+${all.length-4} more inside</div>`:""}</button>`}).join("")}</div>`;
+}
+function render(){nav();if(ALL[CUR].d==="Trending"&&sel.i<0)return trendView();sel.i<0?folderView(sel.f):itemView(sel.f,sel.i)}
+$("nav").onclick=e=>{const dvb=e.target.closest(".dv");if(dvb){CUR=+dvb.dataset.dv;DATA=ALL[CUR].folders;open=new Set([0]);xo=new Set();sel={f:0,i:ALL[CUR].d==="Trending"?-1:0,a:-1};tab="todo";$("devtag").textContent="Tab: "+ALL[CUR].d;render();$("main").scrollTop=0;return}
+  const tw=e.target.closest(".tw");if(tw){const k=tw.dataset.t;xo.has(k)?xo.delete(k):xo.add(k);nav();return}
+  const it=e.target.closest(".it"),fo=e.target.closest(".fold");
+  if(it){tab="todo";const ni=+it.dataset.i,nf=+it.dataset.f;if(DATA[nf].items[ni].apps&&it.dataset.a==null)xo.add(nf+"-"+ni);sel={f:nf,i:ni,a:it.dataset.a!=null?+it.dataset.a:(DATA[nf].items[ni].apps?-1:-1)};render();$("main").scrollTop=0;return}
+  if(fo){const f=+fo.dataset.f;open.has(f)?open.delete(f):open.add(f);sel={f,i:-1,a:-1};render()}};
+$("main").addEventListener("change",e=>{const s=e.target.closest(".stsel");if(!s)return;const v=s.value;if(v==="Pending")delete st[s.dataset.k];else st[s.dataset.k]=v;save();render()});
+$("main").onclick=e=>{const tb=e.target.closest(".tab[data-tab]");if(tb){tab=tb.dataset.tab;itemView(sel.f,sel.i);return}
+  const ch=e.target.closest(".chip[data-a]"),ac=e.target.closest("[data-acct]");
+  if(ch){sel.a=+ch.dataset.a;tab="todo";render();return}
+  if(ac){sel.a=-1;render();return}
+  const c=e.target.closest(".cell[data-k]"),cd=e.target.closest(".card,.tc"),fb=e.target.closest("[data-folder]");
+  if(c){const k=c.dataset.k,v=st[k]||"To do",n=ST[(ST.indexOf(v)+1)%ST.length];if(n==="To do")delete st[k];else st[k]=n;save();c.textContent=n;c.style.background=STC[n];return}
+  if(cd){sel={f:+cd.dataset.f,i:+cd.dataset.i,a:-1};open.add(sel.f);xo.add(sel.f+"-"+sel.i);render();return}
+  if(fb){sel={f:+fb.dataset.folder,i:-1,a:-1};render()}};
+$("q").addEventListener("input",nav);
+render();
+}
+</script>
+<p class="note" style="padding:0 24px 16px">Base for Social Analytic 360 (Windows, PC parts, monitors, TV, routers, printers, smart home). Researched so far: Windows PC. Uploaded-video check waits for the channel's uploaded list. Status changes stay in this browser only.</p>
