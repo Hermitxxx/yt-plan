@@ -35,7 +35,8 @@ export default function Home() {
       </div>
 
       <p className="mt-8 text-sm text-zinc-500">
-        Status changes (Pending, In progress, Done) are saved in each person&apos;s own browser.
+        Status changes (Pending, In progress, Done) are synced with MongoDB so the whole team sees
+        updates.
       </p>
     </main>
   );

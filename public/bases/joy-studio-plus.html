@@ -153,6 +153,7 @@ td.pb{font-weight:500;padding-left:12px;min-width:200px}
   <nav id="nav"></nav>
   <main id="main"></main>
 </div>
+<script src="/bases/sync.js"></script>
 <script>
 {
 const ALL=
@@ -166,7 +167,8 @@ const PHC={1:"#ffd4d4",2:"#ffe0c7",3:"#fff0c2",4:"#e5e7eb"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let st={};try{st=JSON.parse(localStorage.getItem("js-base")||"{}")}catch(e){}
-const save=()=>{try{localStorage.setItem("js-base",JSON.stringify(st))}catch(e){}};
+const sync=window.createBaseSync?.({channel:"joy-studio-plus",storageKey:"js-base",getSt:()=>st,setSt:n=>{st=n},render:()=>render()});
+const save=(k,v)=>{try{localStorage.setItem("js-base",JSON.stringify(st))}catch(e){}if(k!==undefined)sync?.save(k,v);};
 let open=new Set([0]),xo=new Set(["0-0"]),sel={f:0,i:0,a:-1};
 const key=(f,i,p,d,a=-1)=>`${DATA[f].items[i].n}${a>=0?'>'+DATA[f].items[i].apps[a].n:''}|${p}|${d}`;
 const PR=f=>DATA[f].prob||PROB;const DV=(f,i)=>DATA[f].items[i].dev||DATA[f].dev;
@@ -236,13 +238,13 @@ $("nav").onclick=e=>{const mc=e.target.closest(".mc");if(mc){MSEL[ALL[CUR].d]=mc
   const it=e.target.closest(".it"),fo=e.target.closest(".fold");
   if(it){tab="todo";const ni=+it.dataset.i,nf=+it.dataset.f;if(DATA[nf].items[ni].apps&&it.dataset.a==null)xo.add(nf+"-"+ni);sel={f:nf,i:ni,a:it.dataset.a!=null?+it.dataset.a:(DATA[nf].items[ni].apps&&!DATA[nf].items[ni].p?0:-1)};render();$("main").scrollTop=0;return}
   if(fo){const f=+fo.dataset.f;open.has(f)?open.delete(f):open.add(f);sel={f,i:-1,a:-1};render()}};
-$("main").addEventListener("change",e=>{const s=e.target.closest(".stsel");if(!s)return;const v=s.value;if(v==="Pending")delete st[s.dataset.k];else st[s.dataset.k]=v;save();render()});
+$("main").addEventListener("change",e=>{const s=e.target.closest(".stsel");if(!s)return;const v=s.value;if(v==="Pending")delete st[s.dataset.k];else st[s.dataset.k]=v;save(s.dataset.k,v);render()});
 $("main").onclick=e=>{const tb=e.target.closest(".tab[data-tab]");if(tb){tab=tb.dataset.tab;itemView(sel.f,sel.i);return}
   const ch=e.target.closest(".chip[data-a]"),ac=e.target.closest("[data-acct]");
   if(ch){sel.a=+ch.dataset.a;tab="todo";render();return}
   if(ac){sel.a=-1;render();return}
   const c=e.target.closest(".cell[data-k]"),cd=e.target.closest(".card,.tc"),fb=e.target.closest("[data-folder]");
-  if(c){const k=c.dataset.k,v=st[k]||"To do",n=ST[(ST.indexOf(v)+1)%ST.length];if(n==="To do")delete st[k];else st[k]=n;save();c.textContent=n;c.style.background=STC[n];return}
+  if(c){const k=c.dataset.k,v=st[k]||"To do",n=ST[(ST.indexOf(v)+1)%ST.length];if(n==="To do")delete st[k];else st[k]=n;save(k,n);c.textContent=n;c.style.background=STC[n];return}
   if(cd){const _it=DATA[+cd.dataset.f].items[+cd.dataset.i];sel={f:+cd.dataset.f,i:+cd.dataset.i,a:_it.apps&&!_it.p?0:-1};open.add(sel.f);xo.add(sel.f+"-"+sel.i);render();return}
   if(fb){sel={f:+fb.dataset.folder,i:-1,a:-1};render()}};
 $("q").addEventListener("input",nav);
