@@ -4,6 +4,7 @@
     storageKey,
     getSt,
     setSt,
+    getAll,
     render,
   }) {
     let inFlight = 0;
@@ -38,6 +39,37 @@
       }
     }
 
+    function mergeCustomTopics(topics) {
+      const ALL = typeof getAll === "function" ? getAll() : null;
+      if (!Array.isArray(ALL) || !Array.isArray(topics) || topics.length === 0) return false;
+
+      let changed = false;
+      for (const tp of topics) {
+        const dev = ALL.find((d) => d.d === tp.device);
+        if (!dev) continue;
+        const folder = (dev.folders || []).find((f) => f.f === tp.folder);
+        if (!folder) continue;
+        const item = (folder.items || []).find((i) => i.n === tp.item);
+        if (!item) continue;
+
+        const target = tp.app
+          ? (item.apps || []).find((a) => a.n === tp.app)
+          : item;
+        if (!target) continue;
+
+        if (!target.p) target.p = [[null, []]];
+        const list = target.p[0][1];
+        const exists = list.some((q) => (typeof q === "string" ? q : q.t) === tp.title);
+        if (!exists) {
+          const entry = { t: tp.title, u: [] };
+          if (Array.isArray(tp.m) && tp.m.length) entry.m = tp.m;
+          list.push(entry);
+          changed = true;
+        }
+      }
+      return changed;
+    }
+
     async function pull() {
       if (inFlight > 0) return;
       try {
@@ -51,7 +83,8 @@
         const data = await res.json();
         const remote = data && typeof data.statuses === "object" && data.statuses ? data.statuses : {};
         const current = getSt() || {};
-        if (JSON.stringify(remote) !== JSON.stringify(current)) {
+        const topicsAdded = mergeCustomTopics(data?.topics);
+        if (topicsAdded || JSON.stringify(remote) !== JSON.stringify(current)) {
           setSt(remote);
           cacheLocal(remote);
           render();

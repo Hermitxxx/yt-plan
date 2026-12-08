@@ -165,7 +165,7 @@ const PHC={1:"#ffd4d4",2:"#ffe0c7",3:"#fff0c2",4:"#e5e7eb"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let st={};try{st=JSON.parse(localStorage.getItem("dcplus-base")||"{}")}catch(e){}
-const sync=window.createBaseSync?.({channel:"devicecare-plus",storageKey:"dcplus-base",getSt:()=>st,setSt:n=>{st=n},render:()=>render()});
+const sync=window.createBaseSync?.({channel:"devicecare-plus",storageKey:"dcplus-base",getSt:()=>st,setSt:n=>{st=n},getAll:()=>ALL,render:()=>render()});
 const save=(k,v)=>{try{localStorage.setItem("dcplus-base",JSON.stringify(st))}catch(e){}if(k!==undefined)sync?.save(k,v);};
 let open=new Set([0]),xo=new Set(["0-0"]),sel={f:0,i:0,a:-1};
 const key=(f,i,p,d,a=-1)=>`${DATA[f].items[i].n}${a>=0?'>'+DATA[f].items[i].apps[a].n:''}|${p}|${d}`;
