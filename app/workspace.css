@@ -128,3 +128,22 @@
   width: 0;
   height: 0;
 }
+
+/* Made today: finished topics, a soft green edge and tint, spaced rows. */
+[data-made-today] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+[data-made-today] > li {
+  border-inline-start: 3px solid var(--color-success);
+  border-radius: var(--radius-element);
+  background: color-mix(in srgb, var(--color-success) 7%, transparent);
+}
+[data-made-today] > li:hover {
+  background: color-mix(in srgb, var(--color-success) 12%, transparent);
+}
+[data-made-today] > li a,
+[data-made-today] > li [class*="item"] {
+  padding-inline: var(--spacing-4);
+}

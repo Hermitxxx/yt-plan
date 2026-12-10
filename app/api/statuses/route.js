@@ -45,7 +45,7 @@ export async function GET(request) {
 
     const [docs, topics] = await Promise.all([
       col
-        .find(statusFilter, { projection: { _id: 0, channel: 1, key: 1, status: 1, updatedAt: 1 } })
+        .find(statusFilter, { projection: { _id: 0, channel: 1, key: 1, status: 1, updatedAt: 1, doneAt: 1 } })
         .toArray(),
       topicsCol
         .find(customFilter, {
@@ -55,23 +55,34 @@ export async function GET(request) {
     ]);
 
     const statuses = {};
+    // when each Done topic was marked done (only saved from Dec 2026 on)
+    const doneAt = {};
     for (const doc of docs) {
       if (channel) {
         statuses[doc.key] = doc.status;
+        if (doc.doneAt) doneAt[doc.key] = doc.doneAt;
       } else {
         if (!statuses[doc.channel]) statuses[doc.channel] = {};
         statuses[doc.channel][doc.key] = doc.status;
+        if (doc.doneAt) (doneAt[doc.channel] ||= {})[doc.key] = doc.doneAt;
       }
     }
 
     return Response.json(
-      { statuses, topics, count: docs.length },
+      { statuses, doneAt, topics, count: docs.length },
       { headers: { "Cache-Control": "no-store" } }
     );
   } catch (err) {
     console.error("GET /api/statuses error:", err);
     return jsonError(err.message || "Failed to load statuses.", 500);
   }
+}
+
+/** Save a status; a Done status also records when it was done, any other clears that. */
+function statusUpdate(channel, key, status, now) {
+  return status === "Done"
+    ? { $set: { channel, key, status, updatedAt: now, doneAt: now } }
+    : { $set: { channel, key, status, updatedAt: now }, $unset: { doneAt: "" } };
 }
 
 async function upsertStatus({ channel, key, status }) {
@@ -98,11 +109,7 @@ async function upsertStatus({ channel, key, status }) {
   }
 
   await Promise.all([
-    col.updateOne(
-      { channel, key },
-      { $set: { channel, key, status, updatedAt: now } },
-      { upsert: true }
-    ),
+    col.updateOne({ channel, key }, statusUpdate(channel, key, status, now), { upsert: true }),
     topicsCol.updateOne({ channel, key: topicKey }, { $set: { status, updatedAt: now } }),
   ]);
 
@@ -146,7 +153,7 @@ export async function PATCH(request) {
           ops.push({
             updateOne: {
               filter: { channel, key },
-              update: { $set: { channel, key, status, updatedAt: now } },
+              update: statusUpdate(channel, key, status, now),
               upsert: true,
             },
           });

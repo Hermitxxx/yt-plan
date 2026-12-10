@@ -48,7 +48,6 @@ export default function AppFrame({ nav, children }) {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const isPhone = useMediaQuery("(max-width: 767px)");
   const collapsible = { isCollapsed, onCollapsedChange: setIsCollapsed, hasButton: false };
-  const todayTotal = nav.reduce((n, c) => n + c.today, 0);
 
   const sideNav = (
     <SideNav
@@ -71,11 +70,10 @@ export default function AppFrame({ nav, children }) {
           isSelected={pathname === "/"}
         />
         <SideNavItem
-          label="Make today"
-          href="/#make-today"
+          label="Made today"
+          href="/#made-today"
           icon={FireIcon}
           selectedIcon={FireSolid}
-          endContent={todayTotal ? <Badge label={String(todayTotal)} /> : undefined}
         />
       </SideNavSection>
       <SideNavSection title="Channels">

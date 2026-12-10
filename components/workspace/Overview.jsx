@@ -13,6 +13,7 @@ import { Divider } from "@astryxdesign/core/Divider";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Table, pixel, proportional } from "@astryxdesign/core/Table";
+import { CheckCircleIcon as CheckCircleSolid } from "@heroicons/react/24/solid";
 import { useAllStatuses } from "@/lib/bases/useAllStatuses";
 import { CHANNEL_ICONS } from "./channelIcons";
 import { Reveal, RevealItem, StaggerGrid } from "./motion";
@@ -34,7 +35,33 @@ function progressOf(channel, saved) {
   return { done, inProgress, dropped, left: channel.total - done - dropped, total: channel.total };
 }
 
-const trendHref = (t) => `/${t.slug}?tab=Trending`;
+/** Where a status key points: "iPhone/Apple Account>iCloud#Title@model". */
+function parseKey(key) {
+  const slash = key.indexOf("/");
+  const hash = key.indexOf("#", slash + 1);
+  const device = key.slice(0, slash);
+  const [item, app] = key.slice(slash + 1, hash).split(">");
+  const title = key.slice(hash + 1).replace(/@[^@\s]+$/, "");
+  return { device, item, app, title };
+}
+
+/** Topics the team marked Done since local midnight, newest first. */
+function madeToday(channels, statuses, doneAt, now) {
+  const midnight = new Date(now);
+  midnight.setHours(0, 0, 0, 0);
+  const out = [];
+  for (const c of channels) {
+    const times = doneAt[c.slug] || {};
+    for (const [key, at] of Object.entries(times)) {
+      const t = Date.parse(at);
+      if (statuses[c.slug]?.[key] !== "Done" || t < midnight.getTime()) continue;
+      out.push({ id: `${c.slug}|${key}`, slug: c.slug, channel: c.name, at: t, ...parseKey(key) });
+    }
+  }
+  return out.sort((a, b) => b.at - a.at);
+}
+
+const timeOf = (t) => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 
 const channelColumns = [
   {
@@ -83,57 +110,6 @@ const channelColumns = [
   },
 ];
 
-const trendColumns = [
-  {
-    key: "name",
-    header: "Trend",
-    width: proportional(2),
-    renderCell: (t) => (
-      <VStack gap={0.5}>
-        <Link href={trendHref(t)}>{t.name}</Link>
-        <Text type="supporting" color="secondary" maxLines={2}>
-          {t.why}
-        </Text>
-      </VStack>
-    ),
-  },
-  {
-    key: "channel",
-    header: "Channel",
-    width: pixel(180),
-    renderCell: (t) => (
-      <Text type="supporting" color="secondary">
-        {t.channel}
-      </Text>
-    ),
-  },
-  {
-    key: "heat",
-    header: "Heat",
-    width: pixel(150),
-    renderCell: (t) => (
-      <ProgressBar
-        label={`${t.name}: heat`}
-        isLabelHidden
-        value={t.heat}
-        max={5}
-        variant={t.heat >= 4 ? "error" : t.heat >= 3 ? "warning" : "neutral"}
-        hasValueLabel
-        formatValueLabel={(v) => `${v} / 5`}
-      />
-    ),
-  },
-  {
-    key: "since",
-    header: "Since",
-    width: pixel(120),
-    renderCell: (t) => (
-      <Text type="supporting" color="secondary">
-        {t.since}
-      </Text>
-    ),
-  },
-];
 
 function Figure({ label, value, note }) {
   return (
@@ -153,9 +129,14 @@ function Figure({ label, value, note }) {
   );
 }
 
-// Home: a greeting with today's numbers, what to make today, each channel's progress, and every trend.
+// Home: a greeting with today's numbers, the topics made today, and each channel's progress.
 export default function Overview({ channels }) {
-  const { statuses, sync } = useAllStatuses();
+  const { statuses, doneAt, sync } = useAllStatuses();
+  // straight from the saved statuses, so it follows every change (the team's sync pulls every 15 s)
+  const made = useMemo(
+    () => (sync === "connecting" ? [] : madeToday(channels, statuses, doneAt, Date.now())),
+    [channels, statuses, doneAt, sync]
+  );
   const { date, greeting } = useGreeting();
 
   const rows = useMemo(
@@ -172,10 +153,6 @@ export default function Overview({ channels }) {
     }),
     { total: 0, done: 0, inProgress: 0, dropped: 0, left: 0 }
   );
-  const trends = channels
-    .flatMap((c) => c.trending.map((t) => ({ ...t, id: `${c.slug}/${t.name}`, slug: c.slug, channel: c.name })))
-    .sort((a, b) => Number(b.isToday) - Number(a.isToday) || b.heat - a.heat);
-  const today = trends.filter((t) => t.isToday);
   const pct = totals.total ? Math.round((totals.done / totals.total) * 100) : 0;
 
   return (
@@ -206,24 +183,37 @@ export default function Overview({ channels }) {
 
       <Divider />
 
-      <VStack gap={3} id="make-today">
-        <Heading level={3} accessibilityLevel={2}>
-          Make today
-        </Heading>
-        {today.length ? (
-          <List edge="flush">
-            {today.map((t) => (
+      <VStack gap={3} id="made-today">
+        <HStack hAlign="between" vAlign="center" paddingInline={4}>
+          <Heading level={3} accessibilityLevel={2}>
+            Made today
+          </Heading>
+          <Text type="supporting" color="secondary" hasTabularNumbers>
+            {made.length}
+          </Text>
+        </HStack>
+        {made.length ? (
+          <List edge="padded" data-made-today="">
+            {made.map((t) => (
               <ListItem
                 key={t.id}
-                href={trendHref(t)}
-                label={t.name}
-                description={`${t.channel}${t.device ? ` · ${t.device}` : ""} · ${t.why}`}
-                endContent={<Badge variant="error" label={`Heat ${t.heat}`} />}
+                href={`/${t.slug}?tab=${encodeURIComponent(t.device)}`}
+                label={t.title}
+                description={[t.channel, t.device, t.item, t.app].filter(Boolean).join(" · ")}
+                startContent={<Icon icon={CheckCircleSolid} size="md" color="success" />}
+                endContent={
+                  <HStack gap={3} vAlign="center">
+                    <Badge variant="success" label="Done" />
+                    <Text type="supporting" color="secondary" hasTabularNumbers>
+                      {timeOf(t.at)}
+                    </Text>
+                  </HStack>
+                }
               />
             ))}
           </List>
         ) : (
-          <EmptyState title="Nothing marked for today" isCompact />
+          <EmptyState title="Nothing made yet today" isCompact />
         )}
       </VStack>
 
@@ -234,17 +224,6 @@ export default function Overview({ channels }) {
         <Table data={rows} columns={channelColumns} idKey="slug" hasHover verticalAlign="center" />
       </VStack>
 
-      <VStack gap={3}>
-        <HStack hAlign="between" vAlign="center">
-          <Heading level={3} accessibilityLevel={2}>
-            All trends
-          </Heading>
-          <Text type="supporting" color="secondary">
-            {trends.length}
-          </Text>
-        </HStack>
-        <Table data={trends} columns={trendColumns} idKey="id" hasHover verticalAlign="top" />
-      </VStack>
     </Reveal>
   );
 }
