@@ -32,9 +32,20 @@ Then open http://localhost:3000
 
 Or with the Vercel CLI: `npx vercel --prod`
 
+## How the code is laid out
+
+Each channel page is built from React components, no standalone HTML files.
+
+- `app/[channel]/page.js`: the channel page. Loads the channel's topics and renders `ChannelBase`.
+- `components/base/`: the base page components (`ChannelBase`, `Sidebar`, `FolderView`, `ItemView`, `TopicRow`, `TrendView`, `BaseHeader`, `Icon`) and their styles in `base.css`.
+- `data/bases/<slug>.js`: each channel's topic data (devices, folders, items, apps and topic lists).
+- `lib/bases/configs/<slug>.jsx`: each channel's texts, colours, icons and options.
+- `lib/bases/logic.js`: counting and filtering helpers (topics left, done, model filter, trending lists).
+- `lib/bases/useBaseSync.js`: React hook that keeps statuses in step with MongoDB.
+
 ## Update a base
 
-Each channel's base is one HTML file in `public/bases/`. Replace the file with the newer version and redeploy.
+Edit the channel's file in `data/bases/` (add or change topics there) and redeploy.
 
 ## Note
 

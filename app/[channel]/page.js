@@ -1,6 +1,11 @@
+import { Inter } from "next/font/google";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import ChannelBase from "@/components/base/ChannelBase";
+import { loadBaseTopics } from "@/lib/bases/data";
 import { CHANNELS, getChannel } from "@/lib/channels";
+
+const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-inter" });
 
 export function generateStaticParams() {
   return CHANNELS.map((c) => ({ channel: c.slug }));
@@ -16,9 +21,11 @@ export default async function ChannelPage({ params }) {
   const { channel } = await params;
   const c = getChannel(channel);
   if (!c) notFound();
+  const topics = await loadBaseTopics(c.slug);
+  if (!topics) notFound();
 
   return (
-    <div className="flex h-dvh flex-col">
+    <div className={`flex h-dvh flex-col ${inter.variable}`}>
       <nav className="flex shrink-0 items-center gap-1.5 overflow-x-auto bg-zinc-900 px-3 py-2">
         <Link href="/" className="mr-2 whitespace-nowrap px-2.5 py-1.5 font-bold text-white">
           YT Plan
@@ -37,7 +44,9 @@ export default async function ChannelPage({ params }) {
           </Link>
         ))}
       </nav>
-      <iframe className="w-full flex-1 border-0 bg-white" src={c.file} title={`${c.name} Base`} />
+      <div className="flex min-h-0 flex-1 flex-col">
+        <ChannelBase key={c.slug} slug={c.slug} topics={topics} />
+      </div>
     </div>
   );
 }
