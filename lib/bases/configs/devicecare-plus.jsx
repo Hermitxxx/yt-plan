@@ -16,7 +16,7 @@ const config = {
     deviceName === "Trending"
       ? "Trend found in this week's news and community forums. Only the device side is listed; app and account problems go to Tech Analytics 360."
       : x.p
-        ? `${deviceName} list. Real problems people hit plus what they search. Topics with a video already on DeviceCare+ for this brand sit in the red Done tab.`
+        ? `Real problems people hit on ${deviceName}, plus what they search. Topics with a video already on DeviceCare+ for this brand show under Done.`
         : "Not researched yet. This list gets filled when we reach it.",
   note: "Counts are DeviceCare+ videos for that brand and area, matched by name in the 2,859 uploaded titles, so they are approximate. Done badges are checked by eye. Status changes stay in this browser only.",
   icons: {

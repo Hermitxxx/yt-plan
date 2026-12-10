@@ -16,7 +16,7 @@ const config = {
     deviceName === "Trending"
       ? "Trend found in Microsoft release health and this week's tech news. Only the PC and home device side is listed; app and account parts go to Tech Analytics 360, game crashes to FixSonic."
       : x.p
-        ? `${deviceName} list. Real problems people hit (Microsoft release health, Q&A, Reddit, news) plus what they search. Done marks come from the uploaded-video list once it's added.`
+        ? `Real problems people hit on ${deviceName} (Microsoft release health, Q&A, Reddit, news), plus what they search. Done marks come from the uploaded-video list once it's added.`
         : "Not researched yet. Gets its own deep list when we reach it.",
   note: "Base for Social Analytic 360 (Windows, PC parts, monitors, TV, routers, printers, smart home). Researched so far: Windows PC. Uploaded-video check waits for the channel's uploaded list. Status changes stay in this browser only.",
   icons: {

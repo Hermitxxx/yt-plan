@@ -1,19 +1,14 @@
-@import "tailwindcss";
+/* Cascade-layer order first: reset lowest, Astryx in the middle, Tailwind utilities last. */
+@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
 
-@theme {
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-}
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
+@import "@astryxdesign/theme-gothic/theme.css";
+@import "@astryxdesign/core/tailwind-theme.css";
+@import "tailwindcss/utilities.css" layer(utilities);
 
-html,
-body {
-  height: 100%;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition: none !important;
-    animation: none !important;
-  }
-}
+/* Lenis smooth scrolling */
+@import "lenis/dist/lenis.css";
+@import "./workspace.css";

@@ -74,7 +74,7 @@ const config = {
       : deviceName === "Trending"
         ? "Trend found in this week's news, Apple Community and support pages. Only the Apple device side is listed; account and app problems go to Tech Analytics 360."
         : x.p
-          ? `${deviceName} list. Real problems people hit plus what they search. Topics with a video already on the channel sit in the red Done tab. Green tags show search demand (US Google, a month) or why it matters.`
+          ? `Real problems people hit on ${deviceName}, plus what they search. Topics with a video already on the channel show under Done. Green tags show search demand (US Google, a month) or why it matters.`
           : "Not researched yet. It gets its own deep list when we reach it.",
   note: "Counts are videos for the chosen device only, matched by name in the 3,036 Joy Studio titles, so they are approximate. Status changes stay in this browser only.",
   icons: {

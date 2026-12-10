@@ -1,0 +1,141 @@
+"use client";
+
+import { useState } from "react";
+import NextLink from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
+import { MotionConfig } from "framer-motion";
+import { Theme } from "@astryxdesign/core/theme";
+import { LinkProvider } from "@astryxdesign/core/Link";
+import { AppShell } from "@astryxdesign/core/AppShell";
+import {
+  SideNav,
+  SideNavCollapseButton,
+  SideNavHeading,
+  SideNavItem,
+  SideNavSection,
+} from "@astryxdesign/core/SideNav";
+import { NavIcon } from "@astryxdesign/core/NavIcon";
+import { Icon } from "@astryxdesign/core/Icon";
+import { Badge } from "@astryxdesign/core/Badge";
+import { Text } from "@astryxdesign/core/Text";
+import { HStack } from "@astryxdesign/core/HStack";
+import { VStack } from "@astryxdesign/core/VStack";
+import { Divider } from "@astryxdesign/core/Divider";
+import { Breadcrumbs, BreadcrumbItem } from "@astryxdesign/core/Breadcrumbs";
+import { useMediaQuery } from "@astryxdesign/core/hooks";
+import { Squares2X2Icon, PlayCircleIcon, FireIcon } from "@heroicons/react/24/outline";
+import { Squares2X2Icon as Squares2X2Solid, FireIcon as FireSolid } from "@heroicons/react/24/solid";
+import { themes, defaultThemeSlug, themeModes } from "@/astryx-themes";
+import { CHANNEL_ICONS } from "./channelIcons";
+import SmoothScroll from "./SmoothScroll";
+
+const tabHref = (slug, tab) => `/${slug}?tab=${encodeURIComponent(tab)}`;
+
+/** Where the user is: channel slug and tab name, with the channel's first tab as the default. */
+function useLocation(nav) {
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const slug = pathname.split("/")[1] || "";
+  const channel = nav.find((c) => c.slug === slug) || null;
+  const tab = channel ? params.get("tab") || channel.tabs[0]?.name : null;
+  return { pathname, channel, tab };
+}
+
+// The frame around every page: gothic theme, a sidebar that folds to an icon rail
+// (channels as groups, their devices and trend tabs nested inside), and a quiet top bar.
+export default function AppFrame({ nav, children }) {
+  const { pathname, channel, tab } = useLocation(nav);
+  const [isCollapsed, setIsCollapsed] = useState(false);
+  const isPhone = useMediaQuery("(max-width: 767px)");
+  const collapsible = { isCollapsed, onCollapsedChange: setIsCollapsed, hasButton: false };
+  const todayTotal = nav.reduce((n, c) => n + c.today, 0);
+
+  const sideNav = (
+    <SideNav
+      collapsible={collapsible}
+      header={
+        <SideNavHeading
+          heading="YT Plan"
+          subheading="Xpro IT"
+          headingHref="/"
+          icon={<NavIcon icon={<Icon icon={PlayCircleIcon} size="sm" />} />}
+        />
+      }
+    >
+      <SideNavSection title="Workspace" isHeaderHidden>
+        <SideNavItem
+          label="Overview"
+          href="/"
+          icon={Squares2X2Icon}
+          selectedIcon={Squares2X2Solid}
+          isSelected={pathname === "/"}
+        />
+        <SideNavItem
+          label="Make today"
+          href="/#make-today"
+          icon={FireIcon}
+          selectedIcon={FireSolid}
+          endContent={todayTotal ? <Badge label={String(todayTotal)} /> : undefined}
+        />
+      </SideNavSection>
+      <SideNavSection title="Channels">
+        {nav.map((c) => (
+          <SideNavItem
+            key={c.slug}
+            label={c.name}
+            href={`/${c.slug}`}
+            icon={CHANNEL_ICONS[c.slug]}
+            isSelected={channel?.slug === c.slug && isCollapsed}
+            collapsible={{ defaultIsCollapsed: channel?.slug !== c.slug }}
+          >
+            {c.tabs.map((t) => (
+              <SideNavItem
+                key={t.name}
+                label={t.name}
+                size="sm"
+                href={tabHref(c.slug, t.name)}
+                isSelected={channel?.slug === c.slug && tab === t.name}
+              />
+            ))}
+          </SideNavItem>
+        ))}
+      </SideNavSection>
+    </SideNav>
+  );
+
+  return (
+    <Theme theme={themes[defaultThemeSlug]} mode={themeModes[defaultThemeSlug] ?? "system"}>
+      <LinkProvider component={NextLink}>
+        <MotionConfig reducedMotion="user">
+          <SmoothScroll />
+          <AppShell height="auto" variant="elevated" contentPadding={0} sideNav={sideNav}>
+            <VStack gap={0} data-app-main="">
+              <HStack gap={3} vAlign="center" paddingInline={6} paddingBlock={3}>
+                {!isPhone && (
+                  <HStack data-nav-toggle="">
+                    <SideNavCollapseButton collapsible={collapsible} size="sm" />
+                  </HStack>
+                )}
+                {!isPhone && <Divider orientation="vertical" />}
+                <Breadcrumbs variant="supporting">
+                  {channel ? (
+                    <>
+                      <BreadcrumbItem href={`/${channel.slug}`}>{channel.name}</BreadcrumbItem>
+                      <BreadcrumbItem>{tab}</BreadcrumbItem>
+                    </>
+                  ) : (
+                    <BreadcrumbItem>Overview</BreadcrumbItem>
+                  )}
+                </Breadcrumbs>
+              </HStack>
+              <Divider />
+              <VStack gap={0} padding={8} data-app-content="">
+                {children}
+              </VStack>
+            </VStack>
+          </AppShell>
+        </MotionConfig>
+      </LinkProvider>
+    </Theme>
+  );
+}

@@ -1,0 +1,91 @@
+"use client";
+
+import { VStack } from "@astryxdesign/core/VStack";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Text } from "@astryxdesign/core/Text";
+import { Badge } from "@astryxdesign/core/Badge";
+import { Icon } from "@astryxdesign/core/Icon";
+import { NavIcon } from "@astryxdesign/core/NavIcon";
+import { ClickableCard } from "@astryxdesign/core/ClickableCard";
+import { ProgressBar } from "@astryxdesign/core/ProgressBar";
+import { List, ListItem } from "@astryxdesign/core/List";
+import { FireIcon } from "@heroicons/react/24/outline";
+import { isRowClosed, trendRows } from "@/lib/bases/logic";
+import { RevealItem, StaggerGrid } from "./motion";
+import { svgIcon } from "./svgIcon";
+
+// Trending (and Updates) tab: one card per trend with heat, why it matters and its first topics.
+export default function TrendBoard({ ctx, actions }) {
+  const { config, all, folders, deviceName, st } = ctx;
+  const isUpdates = deviceName === "Updates";
+  const items = folders[0]?.items || [];
+
+  return (
+    <VStack gap={5}>
+      <StaggerGrid columns={{ minWidth: 320, max: 3, repeat: "fit" }}>
+        {items.map((x, i) => {
+          const rows = trendRows(all, deviceName, x);
+          const left = rows.filter((r) => !isRowClosed(r, st)).length;
+          const TrendIcon = svgIcon(config.icons, x.ic) || FireIcon;
+          return (
+            <RevealItem key={i}>
+              <ClickableCard
+                label={`Open ${x.n}`}
+                padding={5}
+                height="100%"
+                onClick={() => (x.link ? actions.goLink(x.link) : actions.selectItem(0, i))}
+              >
+                <VStack gap={4}>
+                  {x.today && (
+                    <HStack>
+                      <Badge variant="error" label="Make today" />
+                    </HStack>
+                  )}
+                  <HStack gap={3} vAlign="center">
+                      <NavIcon icon={<Icon icon={TrendIcon} size="sm" />} />
+                      <VStack gap={0.5}>
+                        <Heading level={4} accessibilityLevel={3}>
+                          {x.n}
+                        </Heading>
+                        <Text type="supporting" color="secondary">
+                          {[x.dev, x.since && (isUpdates ? x.since : `since ${x.since}`)].filter(Boolean).join(" · ")}
+                        </Text>
+                      </VStack>
+                  </HStack>
+                  {x.why && <Text color="secondary">{x.why}</Text>}
+                  {x.heat ? (
+                    <ProgressBar
+                      label="Heat"
+                      value={x.heat}
+                      max={5}
+                      variant={x.heat >= 4 ? "error" : x.heat >= 3 ? "warning" : "neutral"}
+                      hasValueLabel
+                      formatValueLabel={(v) => `${v} / 5`}
+                    />
+                  ) : null}
+                  <List density="compact" listStyle="decimal">
+                    {rows.slice(0, 4).map((r, k) => (
+                      <ListItem
+                        key={k}
+                        label={
+                          <Text hasStrikethrough={isRowClosed(r, st)} color={isRowClosed(r, st) ? "secondary" : "primary"}>
+                            {r.o.t}
+                          </Text>
+                        }
+                      />
+                    ))}
+                  </List>
+                  <Text type="supporting" color="secondary">
+                    {rows.length > 4 ? `+${rows.length - 4} more · ` : ""}
+                    {x.c ?? 0} on the channel · {left} to make
+                  </Text>
+                </VStack>
+              </ClickableCard>
+            </RevealItem>
+          );
+        })}
+      </StaggerGrid>
+    </VStack>
+  );
+}

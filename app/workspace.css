@@ -1,0 +1,130 @@
+/*
+ * Workspace overrides on Astryx component classes, using theme tokens only.
+ * Unlayered, so they apply on top of the Astryx layers.
+ */
+
+/* Sidebar: device links sit indented under their channel, smaller, on a guide line. */
+.astryx-side-nav-item[data-size="sm"] {
+  position: relative;
+  margin-inline-start: var(--spacing-6);
+  width: calc(100% - var(--spacing-6));
+  padding-inline-start: var(--spacing-4) !important;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+.astryx-side-nav-item[data-size="sm"]::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  border-inline-start: 1px solid var(--color-border);
+}
+
+/* Sidebar: the current page gets an accent bar and stronger text, not just a tint. */
+.astryx-side-nav-item[data-selected] {
+  position: relative;
+  color: var(--color-text-primary);
+  background-color: var(--color-accent-muted);
+  font-weight: 600;
+}
+.astryx-side-nav-item[data-selected]::before {
+  inset-block: var(--spacing-1);
+  border-inline-start: 2px solid var(--color-accent);
+}
+.astryx-side-nav-item[data-size="md"][data-selected]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+}
+
+/*
+ * Device page, desktop: the page fits the window. The header stays put and the
+ * folder column and topic list scroll on their own (Astryx Layout panels).
+ * Phones keep the normal page scroll.
+ */
+@media (min-width: 901px) {
+  [data-app-main]:has([data-fill-page]) {
+    height: 100dvh;
+  }
+  [data-app-main]:has([data-fill-page]) [data-app-content],
+  [data-fill-page],
+  [data-fill-pane] {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+}
+
+/* Folder column: lists sit indented under their folder, smaller, on a guide line. */
+[data-folder-items] {
+  margin-inline-start: var(--spacing-4);
+  padding-inline-start: var(--spacing-3);
+  border-inline-start: 1px solid var(--color-border-emphasized);
+}
+[data-folder-items] .astryx-list-item,
+[data-folder-items] .astryx-list-item * {
+  font-size: var(--font-size-sm);
+  line-height: 1.3;
+}
+[data-folder-items] .astryx-list-item {
+  min-height: 0;
+  padding-block: var(--spacing-1-5);
+  padding-inline: var(--spacing-3);
+}
+[data-folder-items] .astryx-list-item :not(svg, svg *) {
+  color: var(--color-text-secondary);
+}
+[data-folder-items] .astryx-list-item:has([aria-current]) :not(svg, svg *) {
+  color: var(--color-text-primary);
+}
+
+/* Top bar: the sidebar toggle always shows its outline. */
+[data-nav-toggle] button {
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-element);
+}
+[data-nav-toggle] button:hover {
+  border-color: var(--color-accent);
+}
+
+/* Top bar: the channel in the breadcrumb stands out from the rest of the trail. */
+[data-app-main] > :first-child a,
+[data-app-main] > :first-child a * {
+  color: var(--color-text-accent);
+  font-weight: 600;
+}
+
+/* Scrollbars: thin, rounded, no arrow buttons. Ember brown thumb, orange on hover. */
+/* Firefox only: in Chrome and Edge these standard properties would switch off
+   the ::-webkit-scrollbar rules below, and the arrow buttons would come back. */
+@supports (-moz-appearance: none) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #481E14 transparent;
+  }
+  *:hover {
+    scrollbar-color: #9B3922 transparent;
+  }
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #481E14;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #F2613F;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}

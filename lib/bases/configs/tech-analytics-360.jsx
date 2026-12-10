@@ -35,7 +35,7 @@ const config = {
     deviceName === "Trending"
       ? "Trend found in this week's news and support pages. Only the account and app side is listed; crashes go to FixSonic."
       : x.p
-        ? "iPhone list. Real problems people hit plus what they search. Topics with a video already on the channel sit in the red Done tab. Tags come from real YouTube searches: High search first, Low search last. Hover a tag to see what people type."
+        ? `Real problems people hit on ${deviceName}, plus what they search. Topics with a video already on the channel show under Done. Tags come from real YouTube searches, High search first and Low search last.`
         : "General problem list for now. Gets its own researched list when we reach it.",
   note: "Demo. Counts are videos for the chosen device only, matched by name in the 5,256 Tech Analytics 360 titles, so they are approximate. Status changes stay in this browser only.",
   icons: {

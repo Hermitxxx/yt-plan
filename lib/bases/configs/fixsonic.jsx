@@ -23,7 +23,7 @@ const config = {
     deviceName === "Trending"
       ? "Trend found in this week's news, patch notes and support forums. Only game and console problems are listed; login, PSN and payments go to Tech Analytics 360."
       : x.p
-        ? `${deviceName} list. Real problems players hit plus what they search. Topics with a video already on FixSonic sit in the red Done tab. Tags show search signals where we have them.`
+        ? `Real problems players hit on ${deviceName}, plus what they search. Topics with a video already on FixSonic show under Done. Tags show search signals where we have them.`
         : "Not researched yet. Gets its own list when we reach it.",
   note: "Counts are FixSonic videos for that platform, matched by name in the 2,160 uploaded titles, so they are approximate. Status changes stay in this browser only.",
   icons: {

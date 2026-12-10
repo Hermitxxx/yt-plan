@@ -8,6 +8,7 @@ const VALID_STATUSES = new Set([
   "Pending",
   "In progress",
   "Done",
+  "Dropped",
   "To do",
   "Idea",
   "Researched",

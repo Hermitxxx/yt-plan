@@ -34,14 +34,17 @@ Or with the Vercel CLI: `npx vercel --prod`
 
 ## How the code is laid out
 
-Each channel page is built from React components, no standalone HTML files.
+The site uses the Astryx design system with the Gothic theme (`astryx-themes.js`, `app/globals.css`), Lenis for smooth scrolling and Framer Motion for the entrance animations.
 
-- `app/[channel]/page.js`: the channel page. Loads the channel's topics and renders `ChannelBase`.
-- `components/base/`: the base page components (`ChannelBase`, `Sidebar`, `FolderView`, `ItemView`, `TopicRow`, `TrendView`, `BaseHeader`, `Icon`) and their styles in `base.css`.
+- `app/layout.js`: loads the sidebar tree (channels and their devices) and wraps every page in `AppFrame`.
+- `app/page.js`: the team overview (greeting, totals, what to make today, each channel's progress, all trends).
+- `app/[channel]/page.js`: one device of a channel. `?tab=PS5` or `?tab=Trending` picks the device or tab by name; the sidebar links set it.
+- `components/workspace/`: the app frame with the collapsible sidebar and top bar (`AppFrame`), the page header (`PageHeader`), the overview, the channel workspace (`ChannelWorkspace`, `FolderNav`, `FolderPanel`, `ItemPanel`, `TrendBoard`), smooth scrolling (`SmoothScroll`) and motion presets (`motion.jsx`).
 - `data/bases/<slug>.js`: each channel's topic data (devices, folders, items, apps and topic lists).
 - `lib/bases/configs/<slug>.jsx`: each channel's texts, colours, icons and options.
 - `lib/bases/logic.js`: counting and filtering helpers (topics left, done, model filter, trending lists).
 - `lib/bases/useBaseSync.js`: React hook that keeps statuses in step with MongoDB.
+- `lib/bases/useAllStatuses.js` and `lib/bases/summary.js`: statuses and counts for the overview page.
 
 ## Update a base
 
