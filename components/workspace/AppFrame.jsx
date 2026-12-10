@@ -23,8 +23,8 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Breadcrumbs, BreadcrumbItem } from "@astryxdesign/core/Breadcrumbs";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
-import { Squares2X2Icon, PlayCircleIcon, FireIcon } from "@heroicons/react/24/outline";
-import { Squares2X2Icon as Squares2X2Solid, FireIcon as FireSolid } from "@heroicons/react/24/solid";
+import { Squares2X2Icon, PlayCircleIcon, CheckCircleIcon } from "@heroicons/react/24/outline";
+import { Squares2X2Icon as Squares2X2Solid, CheckCircleIcon as CheckCircleSolid } from "@heroicons/react/24/solid";
 import { themes, defaultThemeSlug, themeModes } from "@/astryx-themes";
 import { CHANNEL_ICONS } from "./channelIcons";
 import SmoothScroll from "./SmoothScroll";
@@ -71,9 +71,10 @@ export default function AppFrame({ nav, children }) {
         />
         <SideNavItem
           label="Made today"
-          href="/#made-today"
-          icon={FireIcon}
-          selectedIcon={FireSolid}
+          href="/made-today"
+          icon={CheckCircleIcon}
+          selectedIcon={CheckCircleSolid}
+          isSelected={pathname === "/made-today"}
         />
       </SideNavSection>
       <SideNavSection title="Channels">
@@ -122,7 +123,7 @@ export default function AppFrame({ nav, children }) {
                       <BreadcrumbItem>{tab}</BreadcrumbItem>
                     </>
                   ) : (
-                    <BreadcrumbItem>Overview</BreadcrumbItem>
+                    <BreadcrumbItem>{pathname === "/made-today" ? "Made today" : "Overview"}</BreadcrumbItem>
                   )}
                 </Breadcrumbs>
               </HStack>
