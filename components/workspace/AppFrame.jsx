@@ -31,6 +31,7 @@ import { Squares2X2Icon as Squares2X2Solid, CheckCircleIcon as CheckCircleSolid 
 import { themes, defaultThemeSlug, themeModes } from "@/astryx-themes";
 import { CHANNEL_ICONS } from "./channelIcons";
 import SmoothScroll from "./SmoothScroll";
+import Preloader from "./Preloader";
 
 const tabHref = (slug, tab) => `/${slug}?tab=${encodeURIComponent(tab)}`;
 
@@ -137,6 +138,7 @@ export default function AppFrame({ nav, children }) {
     <Theme theme={themes[defaultThemeSlug]} mode={themeModes[defaultThemeSlug] ?? "system"}>
       <LinkProvider component={NextLink}>
         <MotionConfig reducedMotion="user">
+          <Preloader />
           {pathname === "/sign-in" ? (
             children
           ) : (

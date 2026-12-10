@@ -183,3 +183,50 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+
+/* Preloader: first load only, the mark and a thin orange line on black, then a fade. */
+[data-preloader] {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: #0C0C0C;
+  transition: opacity 450ms ease, visibility 450ms ease;
+}
+[data-preloader="leaving"] {
+  opacity: 0;
+  visibility: hidden;
+}
+[data-preloader-name] {
+  letter-spacing: 0.04em;
+}
+[data-preloader-track] {
+  position: relative;
+  width: 120px;
+  height: 2px;
+  margin-top: var(--spacing-2);
+  overflow: hidden;
+  border-radius: 2px;
+  background: #481E14;
+}
+[data-preloader-bar] {
+  position: absolute;
+  inset-block: 0;
+  width: 40%;
+  border-radius: 2px;
+  background: #F2613F;
+  animation: preloader-slide 1.1s ease-in-out infinite;
+}
+@keyframes preloader-slide {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-preloader] {
+    transition: none;
+  }
+  [data-preloader-bar] {
+    animation: none;
+    width: 100%;
+    opacity: 0.6;
+  }
+}
