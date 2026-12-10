@@ -24,7 +24,7 @@ function parseKey(key) {
 }
 
 /** Topics the team marked Done since local midnight, newest first. */
-function madeToday(channels, statuses, doneAt, now) {
+function madeToday(channels, statuses, doneAt, doneBy, now) {
   const midnight = new Date(now);
   midnight.setHours(0, 0, 0, 0);
   const out = [];
@@ -33,7 +33,7 @@ function madeToday(channels, statuses, doneAt, now) {
     for (const [key, at] of Object.entries(times)) {
       const t = Date.parse(at);
       if (statuses[c.slug]?.[key] !== "Done" || t < midnight.getTime()) continue;
-      out.push({ id: `${c.slug}|${key}`, slug: c.slug, channel: c.name, at: t, ...parseKey(key) });
+      out.push({ id: `${c.slug}|${key}`, slug: c.slug, channel: c.name, at: t, by: doneBy[c.slug]?.[key], ...parseKey(key) });
     }
   }
   return out.sort((a, b) => b.at - a.at);
@@ -43,11 +43,11 @@ const timeOf = (t) => new Date(t).toLocaleTimeString([], { hour: "numeric", minu
 
 // The topics the team marked Done today. It follows the saved statuses, which sync every 15 s.
 export default function MadeToday({ channels }) {
-  const { statuses, doneAt, sync } = useAllStatuses();
+  const { statuses, doneAt, doneBy, sync } = useAllStatuses();
   const { date } = useGreeting();
   const made = useMemo(
-    () => (sync === "connecting" ? [] : madeToday(channels, statuses, doneAt, Date.now())),
-    [channels, statuses, doneAt, sync]
+    () => (sync === "connecting" ? [] : madeToday(channels, statuses, doneAt, doneBy, Date.now())),
+    [channels, statuses, doneAt, doneBy, sync]
   );
 
   return (

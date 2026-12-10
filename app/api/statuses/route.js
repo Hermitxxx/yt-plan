@@ -1,4 +1,5 @@
 import { CHANNELS } from "@/lib/channels";
+import { withSession, actorOf } from "@/lib/session";
 import { getStatusCollection, getTopicsCollection } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
@@ -32,7 +33,7 @@ function baseTopicKey(key) {
 /**
  * READ: Fetch saved topic statuses and custom topics for a channel (or all channels).
  */
-export async function GET(request) {
+async function handleGET(request, _context, session) {
   try {
     const channel = request.nextUrl.searchParams.get("channel");
     if (channel && !validateChannel(channel)) {
@@ -45,7 +46,7 @@ export async function GET(request) {
 
     const [docs, topics] = await Promise.all([
       col
-        .find(statusFilter, { projection: { _id: 0, channel: 1, key: 1, status: 1, updatedAt: 1, doneAt: 1 } })
+        .find(statusFilter, { projection: { _id: 0, channel: 1, key: 1, status: 1, updatedAt: 1, doneAt: 1, "doneBy.name": 1 } })
         .toArray(),
       topicsCol
         .find(customFilter, {
@@ -57,19 +58,23 @@ export async function GET(request) {
     const statuses = {};
     // when each Done topic was marked done (only saved from Dec 2026 on)
     const doneAt = {};
+    // and who marked it (when known)
+    const doneBy = {};
     for (const doc of docs) {
       if (channel) {
         statuses[doc.key] = doc.status;
         if (doc.doneAt) doneAt[doc.key] = doc.doneAt;
+        if (doc.doneBy?.name) doneBy[doc.key] = doc.doneBy.name;
       } else {
         if (!statuses[doc.channel]) statuses[doc.channel] = {};
         statuses[doc.channel][doc.key] = doc.status;
         if (doc.doneAt) (doneAt[doc.channel] ||= {})[doc.key] = doc.doneAt;
+        if (doc.doneBy?.name) (doneBy[doc.channel] ||= {})[doc.key] = doc.doneBy.name;
       }
     }
 
     return Response.json(
-      { statuses, doneAt, topics, count: docs.length },
+      { statuses, doneAt, doneBy, topics, count: docs.length },
       { headers: { "Cache-Control": "no-store" } }
     );
   } catch (err) {
@@ -79,13 +84,13 @@ export async function GET(request) {
 }
 
 /** Save a status; a Done status also records when it was done, any other clears that. */
-function statusUpdate(channel, key, status, now) {
+function statusUpdate(channel, key, status, now, by) {
   return status === "Done"
-    ? { $set: { channel, key, status, updatedAt: now, doneAt: now } }
-    : { $set: { channel, key, status, updatedAt: now }, $unset: { doneAt: "" } };
+    ? { $set: { channel, key, status, updatedAt: now, updatedBy: by, doneAt: now, doneBy: by } }
+    : { $set: { channel, key, status, updatedAt: now, updatedBy: by }, $unset: { doneAt: "", doneBy: "" } };
 }
 
-async function upsertStatus({ channel, key, status }) {
+async function upsertStatus({ channel, key, status }, by) {
   if (!validateChannel(channel)) {
     return jsonError("Invalid channel slug.");
   }
@@ -109,7 +114,7 @@ async function upsertStatus({ channel, key, status }) {
   }
 
   await Promise.all([
-    col.updateOne({ channel, key }, statusUpdate(channel, key, status, now), { upsert: true }),
+    col.updateOne({ channel, key }, statusUpdate(channel, key, status, now, by), { upsert: true }),
     topicsCol.updateOne({ channel, key: topicKey }, { $set: { status, updatedAt: now } }),
   ]);
 
@@ -119,10 +124,10 @@ async function upsertStatus({ channel, key, status }) {
 /**
  * CREATE: Create or set a topic status.
  */
-export async function POST(request) {
+async function handlePOST(request, _context, session) {
   try {
     const body = await request.json();
-    return await upsertStatus(body || {});
+    return await upsertStatus(body || {}, actorOf(session));
   } catch (err) {
     console.error("POST /api/statuses error:", err);
     return jsonError(err.message || "Failed to save status.", 500);
@@ -132,7 +137,7 @@ export async function POST(request) {
 /**
  * UPDATE: Update a topic status (supports single { channel, key, status } or bulk { channel, statuses }).
  */
-export async function PATCH(request) {
+async function handlePATCH(request, _context, session) {
   try {
     const body = await request.json();
     if (body && body.statuses && typeof body.statuses === "object") {
@@ -153,7 +158,7 @@ export async function PATCH(request) {
           ops.push({
             updateOne: {
               filter: { channel, key },
-              update: statusUpdate(channel, key, status, now),
+              update: statusUpdate(channel, key, status, now, actorOf(session)),
               upsert: true,
             },
           });
@@ -171,7 +176,7 @@ export async function PATCH(request) {
       return Response.json({ ok: true, channel, updated: ops.length });
     }
 
-    return await upsertStatus(body || {});
+    return await upsertStatus(body || {}, actorOf(session));
   } catch (err) {
     console.error("PATCH /api/statuses error:", err);
     return jsonError(err.message || "Failed to update status.", 500);
@@ -181,7 +186,7 @@ export async function PATCH(request) {
 /**
  * DELETE: Reset a topic status (or all statuses for a channel when all=true).
  */
-export async function DELETE(request) {
+async function handleDELETE(request, _context, session) {
   try {
     let channel = request.nextUrl.searchParams.get("channel");
     let key = request.nextUrl.searchParams.get("key");
@@ -232,3 +237,9 @@ export async function DELETE(request) {
     return jsonError(err.message || "Failed to delete status.", 500);
   }
 }
+
+// Every method needs a signed-in team member.
+export const GET = withSession(handleGET);
+export const POST = withSession(handlePOST);
+export const PATCH = withSession(handlePATCH);
+export const DELETE = withSession(handleDELETE);

@@ -53,3 +53,22 @@ Edit the channel's file in `data/bases/` (add or change topics there) and redepl
 ## Note
 
 Status changes (Pending, In progress, Done) are synced to MongoDB via `/api/statuses` so teammates see each other's updates.
+
+## Sign-in (Better Auth)
+
+The team shares one account, so the sign-in page asks only for its password. Every page and the `/api/statuses` and `/api/topics` routes need a signed-in session, which lasts a year and renews with use. Public sign-up is off, and 5 wrong passwords from one address pause sign-in for 15 minutes.
+
+1. Add to `.env.local`:
+   ```
+   BETTER_AUTH_SECRET=<openssl rand -base64 32>
+   BETTER_AUTH_URL=http://localhost:3000
+   ```
+   Optional: `WORKSPACE_EMAIL` (the hidden email of the shared account, default `team@yt-plan.local`).
+2. `npm install`
+3. Set the password (also how you change it later; a change signs out every browser):
+   ```
+   node --env-file=.env.local scripts/set-password.mjs "the-team-password"
+   ```
+4. `npm run dev`, then open the site and enter the password. `GET /api/auth/ok` returns `{ "ok": true }` when auth is up.
+
+Better Auth keeps its `user`, `session`, `account` and `verification` collections in the same MongoDB database. Status changes save who made them (`updatedBy`, `doneBy`).

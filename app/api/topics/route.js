@@ -1,4 +1,5 @@
 import { CHANNELS } from "@/lib/channels";
+import { withSession } from "@/lib/session";
 import { getStatusCollection, getTopicsCollection } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
@@ -27,7 +28,7 @@ function buildTopicKey({ device, item, app, title }) {
 /**
  * READ: Fetch topics from MongoDB (optionally filtered by channel, status, or customOnly).
  */
-export async function GET(request) {
+async function handleGET(request, _context, session) {
   try {
     const channel = request.nextUrl.searchParams.get("channel");
     const status = request.nextUrl.searchParams.get("status");
@@ -60,7 +61,7 @@ export async function GET(request) {
 /**
  * CREATE: Add or upsert one or more topics in MongoDB.
  */
-export async function POST(request) {
+async function handlePOST(request, _context, session) {
   try {
     const body = await request.json();
     const list = Array.isArray(body?.topics) ? body.topics : [body];
@@ -133,7 +134,7 @@ export async function POST(request) {
 /**
  * UPDATE: Update a topic's title, status, or model tags.
  */
-export async function PATCH(request) {
+async function handlePATCH(request, _context, session) {
   try {
     const body = await request.json();
     const { channel, key, title, status, m } = body || {};
@@ -192,7 +193,7 @@ export async function PATCH(request) {
 /**
  * DELETE: Remove a topic from MongoDB by { channel, key }.
  */
-export async function DELETE(request) {
+async function handleDELETE(request, _context, session) {
   try {
     let channel = request.nextUrl.searchParams.get("channel");
     let key = request.nextUrl.searchParams.get("key");
@@ -224,3 +225,9 @@ export async function DELETE(request) {
     return jsonError(err.message || "Failed to delete topic.", 500);
   }
 }
+
+// Every method needs a signed-in team member.
+export const GET = withSession(handleGET);
+export const POST = withSession(handlePOST);
+export const PATCH = withSession(handlePATCH);
+export const DELETE = withSession(handleDELETE);
