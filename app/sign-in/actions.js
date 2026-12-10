@@ -9,6 +9,8 @@ const MAX_FAILS = 5;
 const LOCK_MS = 15 * 60 * 1000;
 const fails = globalThis._ytPlanSignInFails || (globalThis._ytPlanSignInFails = new Map());
 
+const isWrongPassword = (err) => err?.statusCode === 401 || err?.body?.code === "INVALID_EMAIL_OR_PASSWORD";
+
 function clientIp(h) {
   return (h.get("x-forwarded-for") || "").split(",")[0].trim() || h.get("x-real-ip") || "local";
 }
@@ -28,15 +30,29 @@ export async function signInWithPassword(password) {
   }
   if (typeof password !== "string" || !password) return { error: "Enter the password." };
 
+  const attempt = async (pw) => {
+    await auth.api.signInEmail({ body: { email: WORKSPACE_EMAIL, password: pw, rememberMe: true }, headers: h });
+  };
   try {
-    await auth.api.signInEmail({ body: { email: WORKSPACE_EMAIL, password, rememberMe: true }, headers: h });
+    try {
+      await attempt(password);
+    } catch (err) {
+      // a space picked up at either end (phone keyboards, copy and paste) shouldn't lock anyone out
+      const trimmed = password.trim();
+      if (!isWrongPassword(err) || trimmed === password || !trimmed) throw err;
+      await attempt(trimmed);
+    }
     fails.delete(ip);
     return { ok: true };
   } catch (err) {
-    const isWrong = err?.statusCode === 401 || err?.body?.code === "INVALID_EMAIL_OR_PASSWORD";
-    if (!isWrong) {
+    if (!isWrongPassword(err)) {
       console.error("Sign-in failed:", err);
-      return { error: "Couldn't sign in. Try again in a moment." };
+      return { error: `Couldn't sign in (${err?.body?.message || err?.message || "server error"}).` };
+    }
+    // Better Auth answers "wrong password" when the account itself is missing too, so check
+    const ctx = await auth.$context;
+    if (!(await ctx.internalAdapter.findUserByEmail(WORKSPACE_EMAIL))) {
+      return { error: "No team password is set on this server yet. Run scripts/set-password.mjs here first." };
     }
     const next = entry && now - entry.since < LOCK_MS ? { count: entry.count + 1, since: entry.since } : { count: 1, since: now };
     fails.set(ip, next);

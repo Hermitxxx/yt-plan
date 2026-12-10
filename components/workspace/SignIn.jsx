@@ -11,19 +11,17 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { Button } from "@astryxdesign/core/Button";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import {
-  ArrowRightEndOnRectangleIcon,
   LockClosedIcon,
   EyeIcon,
   EyeSlashIcon,
   PlayCircleIcon,
 } from "@heroicons/react/24/outline";
 import { signInWithPassword } from "@/app/sign-in/actions";
-import SkyClouds from "./SkyClouds";
 
 /** Only same-site paths, so the link can't send people elsewhere. */
 const safeFrom = (from) => (from && from.startsWith("/") && !from.startsWith("//") ? from : "/");
 
-// Sign-in for the team: one shared account, so only its password. Set it with scripts/set-password.mjs.
+// Sign-in for the team, plain and quiet: one shared account, so only its password. Set it with scripts/set-password.mjs.
 export default function SignIn() {
   const router = useRouter();
   const params = useSearchParams();
@@ -51,25 +49,15 @@ export default function SignIn() {
   };
 
   return (
-    <VStack data-sign-in="">
-      <SkyClouds />
-
-      <HStack gap={2} vAlign="center" padding={6} data-sign-in-brand="">
-        <Icon icon={PlayCircleIcon} size="md" color="accent" />
-        <Text weight="semibold">YT Plan</Text>
-      </HStack>
-
-      <VStack hAlign="center" vAlign="center" padding={6} data-sign-in-stage="">
-        <VStack gap={6} data-sign-in-card="">
-          <VStack gap={3} hAlign="center">
-            <HStack hAlign="center" vAlign="center" data-sign-in-badge="">
-              <Icon icon={ArrowRightEndOnRectangleIcon} size="md" color="accent" />
-            </HStack>
-            <Heading level={1}>Welcome back</Heading>
-            <Text color="secondary">
-              Enter the team password.
-            </Text>
+    <VStack hAlign="center" vAlign="center" padding={6} data-sign-in="">
+      <VStack gap={10} data-sign-in-column="">
+        <VStack gap={4} hAlign="center">
+          <Icon icon={PlayCircleIcon} size="lg" color="accent" />
+          <VStack gap={1} hAlign="center">
+            <Heading level={1}>YT Plan</Heading>
+            <Text color="secondary">Enter the team password to continue.</Text>
           </VStack>
+        </VStack>
 
           <form onSubmit={submit} noValidate>
             <VStack gap={3}>
@@ -81,6 +69,10 @@ export default function SignIn() {
                   type={isShown ? "text" : "password"}
                   autoComplete="current-password"
                   startIcon={LockClosedIcon}
+                  autoCapitalize="none"
+                  hasAutoCorrect={false}
+                  hasSpellCheck={false}
+                  hasAutoFocus
                   value={password}
                   onChange={setPassword}
                   width="100%"
@@ -101,8 +93,11 @@ export default function SignIn() {
               <Button type="submit" variant="primary" label="Sign in" isLoading={isBusy} width="100%" />
             </VStack>
           </form>
-        </VStack>
       </VStack>
+
+      <Text type="supporting" color="secondary" data-sign-in-foot="">
+        Xpro IT
+      </Text>
     </VStack>
   );
 }

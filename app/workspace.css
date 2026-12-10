@@ -148,51 +148,19 @@
   padding-inline: var(--spacing-4);
 }
 
-/* Sign-in: the layout of a frosted card over a cloudy sky, in the Ember palette. */
+/* Sign-in: a quiet centred column on the black background, no decoration. */
 [data-sign-in] {
   position: relative;
   min-height: 100dvh;
-  overflow: hidden;
   background: #0C0C0C;
 }
-[data-sky] {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+[data-sign-in-column] {
+  width: min(320px, 100%);
 }
-[data-sign-in-brand],
-[data-sign-in-stage] {
-  position: relative;
-}
-[data-sign-in-stage] {
-  flex: 1;
-  min-height: calc(100dvh - 160px);
-}
-[data-sign-in-card] {
-  width: min(400px, 100%);
-  padding: var(--spacing-8);
-  border-radius: 22px;
-  border: 1px solid #9B392266;
-  background: linear-gradient(180deg, #481E1499 0%, #151110cc 45%, #0C0C0Ccc 100%);
-  backdrop-filter: blur(18px) saturate(1.2);
-  -webkit-backdrop-filter: blur(18px) saturate(1.2);
-  box-shadow: 0 24px 60px -20px #F2613F33, inset 0 1px 0 #F4E9E10f;
-}
-[data-sign-in-card] h1 {
-  font-size: 1.35rem;
-}
-[data-sign-in-card] p {
-  text-align: center;
-  max-width: 28ch;
-}
-[data-sign-in-badge] {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
-  background: #24130E;
-  border: 1px solid #9B392266;
-  box-shadow: 0 6px 16px -6px #F2613F4d;
+[data-sign-in-column] h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 [data-sign-in-password] {
   position: relative;
@@ -206,9 +174,12 @@
 [data-sign-in-password] input {
   padding-inline-end: var(--spacing-8);
 }
-[data-sign-in-card] button[type="submit"] {
-  box-shadow: 0 8px 20px -8px #F2613F99;
-}
 [data-sign-in-error] {
   color: #F2613F;
+}
+[data-sign-in-foot] {
+  position: absolute;
+  bottom: var(--spacing-6);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
