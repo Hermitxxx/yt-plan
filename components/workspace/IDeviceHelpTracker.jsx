@@ -199,8 +199,20 @@ export default function IDeviceHelpTracker({ feed, report, channelUrl, feedUrl }
         }
       />
 
-      {feed.notes?.length > 0 && (
-        <Banner status="warning" title="The RSS feed could not be read" description={feed.notes.join(" ")} collapsible={false} />
+      {feed.source === "Saved log" || feed.source === "Unavailable" ? (
+        <Banner
+          status="warning"
+          title="YouTube could not be reached, showing the saved log"
+          description={feed.notes?.join(" ")}
+          collapsible={false}
+        />
+      ) : (
+        feed.notes?.length > 0 && (
+          <Text type="supporting" color="secondary">
+            YouTube's RSS feed for this channel is down on YouTube's side (it answers 503 while other channels' feeds work), so
+            uploads are read from the channel's Videos tab. Titles and dates are exact; views on older uploads are rounded.
+          </Text>
+        )
       )}
       {newSinceReport > 0 && (
         <Banner
