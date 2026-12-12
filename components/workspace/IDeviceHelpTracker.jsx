@@ -112,6 +112,11 @@ function OpportunityCard({ o, uploadsById }) {
           <MetadataListItem label="Why now">{o.why}</MetadataListItem>
           <MetadataListItem label="Confidence and evidence">{o.evidence}</MetadataListItem>
           {o.inPlan && <MetadataListItem label="In the topic plan">{o.inPlan}</MetadataListItem>}
+          {o.trend && !/^Already planned: Trending/.test(o.inPlan || "") && (
+            <MetadataListItem label="On the Trending tab">
+              <Link href="/joy-studio-plus?tab=Trending">{o.trend}</Link>
+            </MetadataListItem>
+          )}
         </MetadataList>
       </VStack>
     </Card>
@@ -183,6 +188,7 @@ export default function IDeviceHelpTracker({ feed, report, channelUrl, feedUrl }
         description={`Checked ${fmtStamp(feed.checkedAt)} from the ${feed.source.toLowerCase()}${report ? ` · report from ${fmtStamp(report.runAt)}` : ""}`}
         end={
           <HStack gap={3} vAlign="center">
+            <Link href="/joy-studio-plus?tab=Trending">Trending tab</Link>
             <Link href={channelUrl} isExternalLink>
               Channel
             </Link>

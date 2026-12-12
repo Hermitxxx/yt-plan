@@ -1,5 +1,7 @@
 // Saves one System B (iDeviceHelp Tracker) report to MongoDB: `node scripts/systemb-report.mjs`.
 // The tracker page shows the newest report. Each research run adds a new report; old ones are kept.
+// Each opportunity with a `trend` also shows as a card on the JOy Studio+ Trending tab (lib/systemb/trends.js);
+// one whose `inPlan` starts "Already planned: Trending > <card>" puts a tracker badge on that card.
 // Upload titles, dates and views are NOT stored here: the page logs them live from YouTube.
 import { readFileSync } from "node:fs";
 import { MongoClient } from "mongodb";
@@ -30,6 +32,9 @@ const report = {
       urgency: "Publish within 72 hours",
       relevance: "Trending",
       topic: "iOS 27.3 is out: the 5 changes you'll actually notice on your iPhone",
+      trend: "iOS 27.3 release",
+      ic: "up",
+      device: "iPhone 11 and later",
       inPlan: "Already planned: Updates > iOS 27.3 (coming) > iOS 27.3 release date and what's new on iPhone",
       sourceVideoId: "N68DpcSAp1o",
       why: "Release expected the week of 14 Dec. US owners will search what changed and whether it is safe, the day it lands.",
@@ -42,6 +47,9 @@ const report = {
       urgency: "Publish within 72 hours",
       relevance: "Trending",
       topic: "iOS 27.3 update stuck on 'Preparing' or 'Verifying': fixes in the right order",
+      trend: "iOS 27.3 release",
+      ic: "up",
+      device: "iPhone 11 and later",
       inPlan: "Not added yet: add on release day (iOS 27.2.1 version is in Updates)",
       sourceSignal: "Gap: iDeviceHelp covers what's new, not install problems",
       why: "Release-day searches for stuck updates spike every point release; the channel has no fix video for it.",
@@ -53,6 +61,9 @@ const report = {
       urgency: "This week",
       relevance: "Trending",
       topic: "AirPods too quiet after iOS 27? 4 volume limits to check, in order",
+      trend: "AirPods too quiet after iOS 27",
+      ic: "music",
+      device: "AirPods Pro 2 and 3, AirPods 4, AirPods Max",
       inPlan: "Added: AirPods > Sound problems",
       sourceVideoId: "TT2AsDQAQh0",
       why: "113K views in a week on the source video shows strong demand. The fix is a set of real settings, not one 'max' switch.",
@@ -65,6 +76,9 @@ const report = {
       urgency: "This week",
       relevance: "Tip & Trick",
       topic: "Make your iPhone faster on iOS 27: what Game Mode and Low Power Mode really do",
+      trend: "Make iPhone faster on iOS 27",
+      ic: "spark",
+      device: "iPhone",
       inPlan: "Added: iPhone > Lag and freezing",
       sourceVideoId: "ZdXgC0tl4nQ",
       why: "74K views for a 'beast mode' video. A clear, honest version answers the same search without a made-up mode.",
@@ -77,6 +91,9 @@ const report = {
       urgency: "This week",
       relevance: "Trending",
       topic: "Apple HomeView 27.3 update: how to install it and use the new Soundscapes",
+      trend: "Apple HomeView 27.3 update",
+      ic: "up",
+      device: "Apple HomeView",
       inPlan: "Added: HomePod > Home hub (3 topics)",
       sourceVideoId: "dttRbjvJsXs",
       why: "Released 10 Dec, the third HomeView update in a month. New owners from holiday sales will need setup help.",
@@ -111,6 +128,9 @@ const report = {
       urgency: "Evergreen",
       relevance: "Tip & Trick",
       topic: "The new StandBy in iOS 27.3: set up the new clock faces for your nightstand",
+      trend: "iOS 27.3 release",
+      ic: "up",
+      device: "iPhone 11 and later",
       inPlan: "Added: iPhone > StandBy",
       sourceSignal: "Pattern: the iOS 27.3 run (6 videos in 30 days). Feature from the 27.3 notes, not a specific iDeviceHelp video",
       why: "iOS 27.3 brings the iPhone Duo's revamped StandBy to every iPhone, with new clock faces and Shared Albums in the Photos face.",
@@ -134,6 +154,9 @@ const report = {
       urgency: "Evergreen",
       relevance: "Evergreen Fix",
       topic: "Control Center or Notification Center freezes on iOS 27: quick fixes",
+      trend: "Control Center freezes on iOS 27",
+      ic: "phone",
+      device: "iPhone Air and others",
       inPlan: "Added: iPhone > Control Center",
       sourceSignal: "Gap: the channel's last bug roundup is from 29 Sep",
       why: "Apple has acknowledged a freeze in Notification Center and Control Center (reported on iPhone Air); the channel's bug video is from September.",

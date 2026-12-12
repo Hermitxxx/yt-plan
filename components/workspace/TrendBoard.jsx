@@ -10,6 +10,7 @@ import { NavIcon } from "@astryxdesign/core/NavIcon";
 import { ClickableCard } from "@astryxdesign/core/ClickableCard";
 import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { List, ListItem } from "@astryxdesign/core/List";
+import { Link } from "@astryxdesign/core/Link";
 import { FireIcon } from "@heroicons/react/24/outline";
 import { isRowClosed, trendRows } from "@/lib/bases/logic";
 import { RevealItem, StaggerGrid } from "./motion";
@@ -23,6 +24,11 @@ export default function TrendBoard({ ctx, actions }) {
 
   return (
     <VStack gap={5}>
+      {items.some((x) => x.tracker) && (
+        <Text type="supporting" color="secondary">
+          Cards marked iDeviceHelp tracker come from the <Link href="/idevicehelp">iDeviceHelp tracker</Link> and update with each new report.
+        </Text>
+      )}
       <StaggerGrid columns={{ minWidth: 320, max: 3, repeat: "fit" }}>
         {items.map((x, i) => {
           const rows = trendRows(all, deviceName, x);
@@ -37,9 +43,10 @@ export default function TrendBoard({ ctx, actions }) {
                 onClick={() => (x.link ? actions.goLink(x.link) : actions.selectItem(0, i))}
               >
                 <VStack gap={4}>
-                  {x.today && (
-                    <HStack>
-                      <Badge variant="error" label="Make today" />
+                  {(x.today || x.tracker) && (
+                    <HStack gap={2} wrap="wrap">
+                      {x.today && <Badge variant="error" label="Make today" />}
+                      {x.tracker && <Badge variant="info" label={`iDeviceHelp tracker · ${x.tracker.join(", ")}`} />}
                     </HStack>
                   )}
                   <HStack gap={3} vAlign="center">
