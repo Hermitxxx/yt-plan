@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
+import { ensureMongo } from "@/lib/mongodb";
 import { WORKSPACE_EMAIL } from "@/lib/workspace-account";
 
 // Wrong passwords allowed per address before a pause, and how long that pause lasts.
@@ -29,6 +30,13 @@ export async function signInWithPassword(password) {
     return { error: `Too many wrong tries. Try again in ${minutes} min.` };
   }
   if (typeof password !== "string" || !password) return { error: "Enter the password." };
+
+  try {
+    await ensureMongo();
+  } catch (err) {
+    console.error("Database connection failed:", err);
+    return { error: `Can't reach the database (${err?.message || "connection failed"}). Check MongoDB Atlas Network Access and MONGODB_URI.` };
+  }
 
   const attempt = async (pw) => {
     await auth.api.signInEmail({ body: { email: WORKSPACE_EMAIL, password: pw, rememberMe: true }, headers: h });
