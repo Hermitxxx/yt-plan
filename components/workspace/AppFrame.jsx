@@ -23,15 +23,17 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Breadcrumbs, BreadcrumbItem } from "@astryxdesign/core/Breadcrumbs";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
-import { Squares2X2Icon, PlayCircleIcon, CheckCircleIcon, ArrowRightStartOnRectangleIcon } from "@heroicons/react/24/outline";
+import { Squares2X2Icon, PlayCircleIcon, CheckCircleIcon, SignalIcon, ArrowRightStartOnRectangleIcon } from "@heroicons/react/24/outline";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Avatar } from "@astryxdesign/core/Avatar";
 import { signOut, useSession } from "@/lib/auth-client";
-import { Squares2X2Icon as Squares2X2Solid, CheckCircleIcon as CheckCircleSolid } from "@heroicons/react/24/solid";
+import { Squares2X2Icon as Squares2X2Solid, CheckCircleIcon as CheckCircleSolid, SignalIcon as SignalSolid } from "@heroicons/react/24/solid";
 import { themes, defaultThemeSlug, themeModes } from "@/astryx-themes";
 import { CHANNEL_ICONS } from "./channelIcons";
 import SmoothScroll from "./SmoothScroll";
 import Preloader from "./Preloader";
+
+const PAGE_NAMES = { "/made-today": "Made today", "/idevicehelp": "iDeviceHelp tracker" };
 
 const tabHref = (slug, tab) => `/${slug}?tab=${encodeURIComponent(tab)}`;
 
@@ -108,6 +110,13 @@ export default function AppFrame({ nav, children }) {
           selectedIcon={CheckCircleSolid}
           isSelected={pathname === "/made-today"}
         />
+        <SideNavItem
+          label="iDeviceHelp tracker"
+          href="/idevicehelp"
+          icon={SignalIcon}
+          selectedIcon={SignalSolid}
+          isSelected={pathname === "/idevicehelp"}
+        />
       </SideNavSection>
       <SideNavSection title="Channels">
         {nav.map((c) => (
@@ -160,7 +169,7 @@ export default function AppFrame({ nav, children }) {
                       <BreadcrumbItem>{tab}</BreadcrumbItem>
                     </>
                   ) : (
-                    <BreadcrumbItem>{pathname === "/made-today" ? "Made today" : "Overview"}</BreadcrumbItem>
+                    <BreadcrumbItem>{PAGE_NAMES[pathname] || "Overview"}</BreadcrumbItem>
                   )}
                 </Breadcrumbs>
               </HStack>
