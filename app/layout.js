@@ -2,6 +2,7 @@ import "./globals.css"; // first: declares the cascade-layer order
 
 import AppFrame from "@/components/workspace/AppFrame";
 import { loadNavTree } from "@/lib/bases/summary";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 // Every page reads its tab from the URL, so pages render per request.
 export const dynamic = "force-dynamic";
@@ -17,6 +18,7 @@ export default async function RootLayout({ children }) {
     <html lang="en">
       <body>
         <AppFrame nav={nav}>{children}</AppFrame>
+        <SpeedInsights />
       </body>
     </html>
   );
