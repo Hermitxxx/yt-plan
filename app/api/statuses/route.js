@@ -40,19 +40,37 @@ async function handleGET(request, _context, session) {
       return jsonError("Invalid channel slug.");
     }
 
+    // ?topics=0 skips the custom topics (pages that only need statuses);
+    // ?topicsVersion=<v> sends them only when they changed since that version.
+    const wantTopics = request.nextUrl.searchParams.get("topics") !== "0";
+    const knownVersion = request.nextUrl.searchParams.get("topicsVersion");
+
     const [col, topicsCol] = await Promise.all([getStatusCollection(), getTopicsCollection()]);
     const statusFilter = channel ? { channel } : {};
     const customFilter = channel ? { channel, isCustom: true } : { isCustom: true };
 
+    // a cheap version of the custom topics (count + newest change), read from the index
+    let topicsVersion = null;
+    if (wantTopics) {
+      const [count, newest] = await Promise.all([
+        topicsCol.countDocuments(customFilter),
+        topicsCol.find(customFilter, { projection: { _id: 0, updatedAt: 1 } }).sort({ updatedAt: -1 }).limit(1).next(),
+      ]);
+      topicsVersion = `${count}-${newest?.updatedAt ? new Date(newest.updatedAt).getTime() : 0}`;
+    }
+    const sendTopics = wantTopics && topicsVersion !== knownVersion;
+
     const [docs, topics] = await Promise.all([
       col
-        .find(statusFilter, { projection: { _id: 0, channel: 1, key: 1, status: 1, updatedAt: 1, doneAt: 1, "doneBy.name": 1 } })
+        .find(statusFilter, { projection: { _id: 0, channel: 1, key: 1, status: 1, doneAt: 1, "doneBy.name": 1 } })
         .toArray(),
-      topicsCol
-        .find(customFilter, {
-          projection: { _id: 0, channel: 1, key: 1, device: 1, folder: 1, item: 1, app: 1, title: 1, m: 1 },
-        })
-        .toArray(),
+      sendTopics
+        ? topicsCol
+            .find(customFilter, {
+              projection: { _id: 0, channel: 1, key: 1, device: 1, folder: 1, item: 1, app: 1, title: 1, m: 1 },
+            })
+            .toArray()
+        : null,
     ]);
 
     const statuses = {};
@@ -74,7 +92,7 @@ async function handleGET(request, _context, session) {
     }
 
     return Response.json(
-      { statuses, doneAt, doneBy, topics, count: docs.length },
+      { statuses, doneAt, doneBy, ...(topics ? { topics } : {}), topicsVersion, count: docs.length },
       { headers: { "Cache-Control": "no-store" } }
     );
   } catch (err) {

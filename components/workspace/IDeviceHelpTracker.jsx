@@ -10,6 +10,9 @@ import { Card } from "@astryxdesign/core/Card";
 import { Link } from "@astryxdesign/core/Link";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Banner } from "@astryxdesign/core/Banner";
+import { Button } from "@astryxdesign/core/Button";
+import { Icon } from "@astryxdesign/core/Icon";
+import { ArrowRightIcon } from "@heroicons/react/24/outline";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { TabList, Tab } from "@astryxdesign/core/TabList";
@@ -83,7 +86,7 @@ function patternsOf(uploads, now) {
   };
 }
 
-function OpportunityCard({ o, uploadsById }) {
+function OpportunityCard({ o, uploadsById, href }) {
   const src = o.sourceVideoId ? uploadsById.get(o.sourceVideoId) : null;
   return (
     <Card padding={5} height="100%">
@@ -118,6 +121,11 @@ function OpportunityCard({ o, uploadsById }) {
             </MetadataListItem>
           )}
         </MetadataList>
+        {href && (
+          <HStack>
+            <Button label="Go to topic" href={href} variant="primary" size="sm" icon={<Icon icon={ArrowRightIcon} size="sm" />} />
+          </HStack>
+        )}
       </VStack>
     </Card>
   );
@@ -167,7 +175,7 @@ const uploadColumns = [
 ];
 
 // System B trending page: iDeviceHelp's uploads turned into JOy Studio+ opportunities.
-export default function IDeviceHelpTracker({ feed, report, channelUrl, feedUrl }) {
+export default function IDeviceHelpTracker({ feed, report, links, channelUrl, feedUrl }) {
   const [tab, setTab] = useState("opportunities");
   const [type, setType] = useState("All");
   const [now] = useState(() => Date.now());
@@ -185,7 +193,7 @@ export default function IDeviceHelpTracker({ feed, report, channelUrl, feedUrl }
         eyebrow="System B · for JOy Studio+ only"
         isEyebrowAccent
         title="iDeviceHelp tracker"
-        description={`Checked ${fmtStamp(feed.checkedAt)} from the ${feed.source.toLowerCase()}${report ? ` · report from ${fmtStamp(report.runAt)}` : ""}`}
+        description={`${feed.checkedAt ? `Checked ${fmtStamp(feed.checkedAt)} from the ${feed.source.toLowerCase()}` : "Not checked yet"}${feed.isRefreshing ? " · checking YouTube for new uploads" : ""}${report ? ` · report from ${fmtStamp(report.runAt)}` : ""}`}
         end={
           <HStack gap={3} vAlign="center">
             <Link href="/joy-studio-plus?tab=Trending">Trending tab</Link>
@@ -277,7 +285,7 @@ export default function IDeviceHelpTracker({ feed, report, channelUrl, feedUrl }
             <StaggerGrid columns={{ minWidth: 340, max: 3, repeat: "fit" }}>
               {shown.map((o, k) => (
                 <RevealItem key={`${type}-${k}`}>
-                  <OpportunityCard o={o} uploadsById={uploadsById} />
+                  <OpportunityCard o={o} uploadsById={uploadsById} href={links?.[o.topic]} />
                 </RevealItem>
               ))}
             </StaggerGrid>

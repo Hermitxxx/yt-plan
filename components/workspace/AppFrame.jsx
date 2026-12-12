@@ -30,7 +30,10 @@ import { signOut, useSession } from "@/lib/auth-client";
 import { Squares2X2Icon as Squares2X2Solid, CheckCircleIcon as CheckCircleSolid, SignalIcon as SignalSolid } from "@heroicons/react/24/solid";
 import { themes, defaultThemeSlug, themeModes } from "@/astryx-themes";
 import { CHANNEL_ICONS } from "./channelIcons";
-import SmoothScroll from "./SmoothScroll";
+import dynamic from "next/dynamic";
+
+// Smooth scrolling only matters in the browser: load it after the page, off the server render
+const SmoothScroll = dynamic(() => import("./SmoothScroll"), { ssr: false });
 import Preloader from "./Preloader";
 
 const PAGE_NAMES = { "/made-today": "Made today", "/idevicehelp": "iDeviceHelp tracker" };

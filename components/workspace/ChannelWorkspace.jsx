@@ -12,11 +12,14 @@ import { currentModel, firstApp, isTrendTab, mergeCustomTopics, rowsOf } from "@
 import { useBaseSync } from "@/lib/bases/useBaseSync";
 import { Reveal } from "./motion";
 import FolderNav from "./FolderNav";
-import FolderPanel from "./FolderPanel";
-import ItemPanel from "./ItemPanel";
+import dynamic from "next/dynamic";
 import PageHeader from "./PageHeader";
 import SyncBadge from "./SyncBadge";
-import TrendBoard from "./TrendBoard";
+
+// Lazy loaded: a page shows one of these at a time, so each downloads only when first needed.
+const FolderPanel = dynamic(() => import("./FolderPanel"));
+const ItemPanel = dynamic(() => import("./ItemPanel"));
+const TrendBoard = dynamic(() => import("./TrendBoard"));
 
 /** Totals over one device's researched lists, with saved statuses applied. */
 function deviceTotals(device, st) {
@@ -44,8 +47,20 @@ function deviceTotals(device, st) {
 
 const initialSelection = (config, all, d) => ({ f: 0, i: isTrendTab(config, all[d].d) ? -1 : 0, a: -1 });
 
+/** Where a "Go to topic" link points (?item=&app=&topic=), or null when it names no list on this tab. */
+function targetSelection(device, target) {
+  if (!target?.item) return null;
+  for (const [f, folder] of device.folders.entries()) {
+    const i = folder.items.findIndex((x) => x.n === target.item);
+    if (i < 0) continue;
+    const a = target.app ? (folder.items[i].apps || []).findIndex((x) => x.n === target.app) : -1;
+    return { f, i, a };
+  }
+  return null;
+}
+
 // One device of a channel (picked in the sidebar): its folders on the left, the open list on the right.
-export default function ChannelWorkspace({ slug, lane, topics, initialTab }) {
+export default function ChannelWorkspace({ slug, lane, topics, initialTab, initialTarget }) {
   const config = BASE_CONFIGS[slug];
   const { statuses, setStatus, customTopics, badge } = useBaseSync({
     channel: slug,
@@ -55,11 +70,12 @@ export default function ChannelWorkspace({ slug, lane, topics, initialTab }) {
 
   const startDevice = Math.max(0, all.findIndex((d) => d.d === initialTab));
   const [cur, setCur] = useState(startDevice);
-  const [sel, setSel] = useState(() => initialSelection(config, all, startDevice));
-  const [openFolders, setOpenFolders] = useState(() => new Set([0]));
-  const [filter, setFilter] = useState("todo");
-  // a topic picked in the folder search: its list opens filtered to that title
-  const [topicQuery, setTopicQuery] = useState("");
+  const [target] = useState(() => targetSelection(all[startDevice], initialTarget));
+  const [sel, setSel] = useState(() => target || initialSelection(config, all, startDevice));
+  const [openFolders, setOpenFolders] = useState(() => new Set([target?.f ?? 0]));
+  const [filter, setFilter] = useState(() => (target && initialTarget?.topic ? "all" : "todo"));
+  // a topic picked in the folder search (or opened from a link): its list opens filtered to that title
+  const [topicQuery, setTopicQuery] = useState(() => (target && initialTarget?.topic) || "");
   const [modelByDevice, setModelByDevice] = useState({});
   // Responsive contract: from 900px up the folders sit beside the topics;
   // below that they stack, folders first, so each gets the full width.

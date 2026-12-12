@@ -18,7 +18,7 @@ export async function generateMetadata({ params }) {
 
 export default async function ChannelPage({ params, searchParams }) {
   const { channel } = await params;
-  const { tab } = (await searchParams) || {};
+  const { tab, item, app, topic } = (await searchParams) || {};
   await requireSession(`/${channel}${tab ? `?tab=${encodeURIComponent(tab)}` : ""}`);
   const c = getChannel(channel);
   if (!c) notFound();
@@ -27,5 +27,5 @@ export default async function ChannelPage({ params, searchParams }) {
   // JOy Studio+ only: the Trending tab follows the iDeviceHelp tracker report (System B)
   const topics = c.slug === "joy-studio-plus" ? withTrackerTrends(base, await getLatestReport().catch(() => null)) : base;
 
-  return <ChannelWorkspace key={`${c.slug}-${tab || ""}`} slug={c.slug} lane={c.lane} topics={topics} initialTab={tab} />;
+  return <ChannelWorkspace key={`${c.slug}-${tab || ""}-${item || ""}-${topic || ""}`} slug={c.slug} lane={c.lane} topics={topics} initialTab={tab} initialTarget={item ? { item, app, topic } : null} />;
 }
