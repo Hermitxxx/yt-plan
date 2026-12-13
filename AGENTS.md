@@ -49,3 +49,6 @@ RULES:
   upgrade --from <old version> --apply   run after a dependency bump
 To remove this block, run `astryx init --remove-agents`, which removes it from the agent files at the project root and in the folder you run it in; from any other file it leaves, delete everything from ASTRYX:START to ASTRYX:END.
 <!-- ASTRYX:END -->
+
+## Commits
+Do not add `Co-Authored-By:` (or any co-author) lines to commit messages in this repo. The site deploys from GitHub on Vercel's Hobby plan, which blocks the deployment of any commit with a co-author who isn't on the Vercel team.
