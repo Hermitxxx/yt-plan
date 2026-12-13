@@ -3447,6 +3447,34 @@ const topics = [
             p: []
           },
           {
+            n: "PlayStation Portal",
+            ic: "wifi",
+            heat: 4,
+            since: "7 Dec",
+            today: true,
+            dev: "PS Portal",
+            c: 0,
+            ex: [],
+            why: "Portal update 8.0.0 (7 Dec) moved the touch pad button and opened cloud streaming to kids' accounts, and GTA 6 now cloud streams to Portal with PS Plus Premium (no PS5 needed). Searches for Portal firmware notes and GTA 6 on Portal are climbing fast (Viral Mint, 13 Dec). PSN sign-in problems stay on Tech Analytics 360.",
+            p: [
+              [
+                null,
+                [
+                  {"t":"What's new in PS Portal update 8.0.0: where the touch pad button went","u":[],"v":"out 7 Dec","hot":1},
+                  {"t":"Play GTA 6 on PS Portal without a PS5 (cloud streaming)","u":[],"v":"needs PS Plus Premium + digital game","hot":1},
+                  {"t":"GTA 6 on PS Portal: Remote Play vs cloud streaming, which runs better","u":[],"v":""},
+                  {"t":"Let your kid cloud stream games on PS Portal (new in 8.0.0)","u":[],"v":"Premium; parental controls still apply"},
+                  {"t":"PS Portal not connecting to PS5 or saying \"Something went wrong\"","u":[],"v":"top search"},
+                  {"t":"PS Portal not connecting to your phone hotspot (iPhone too)","u":[],"v":""},
+                  {"t":"PS Portal won't turn on or won't charge","u":[],"v":""},
+                  {"t":"PS Portal lagging? Best settings for smooth play","u":[],"v":""},
+                  {"t":"Use PS Portal away from home and on hotel Wi-Fi","u":[],"v":"holiday travel"},
+                  {"t":"PS Portal tips and tricks every owner should know","u":[],"v":""}
+                ]
+              ]
+            ]
+          },
+          {
             n: "EA FC 27 on PS5",
             ic: "ball",
             heat: 4,
