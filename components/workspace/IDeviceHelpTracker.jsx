@@ -86,7 +86,7 @@ function patternsOf(uploads, now) {
   };
 }
 
-function OpportunityCard({ o, uploadsById, href }) {
+function OpportunityCard({ o, uploadsById, href, isDone }) {
   const src = o.sourceVideoId ? uploadsById.get(o.sourceVideoId) : null;
   return (
     <Card padding={5} height="100%">
@@ -122,8 +122,9 @@ function OpportunityCard({ o, uploadsById, href }) {
           )}
         </MetadataList>
         {href && (
-          <HStack>
+          <HStack hAlign="between" vAlign="center" gap={3}>
             <Button label="Go to topic" href={href} variant="primary" size="sm" icon={<Icon icon={ArrowRightIcon} size="sm" />} />
+            {isDone && <Badge variant="success" label="Done" />}
           </HStack>
         )}
       </VStack>
@@ -175,7 +176,7 @@ const uploadColumns = [
 ];
 
 // System B trending page: iDeviceHelp's uploads turned into JOy Studio+ opportunities.
-export default function IDeviceHelpTracker({ feed, report, links, channelUrl, feedUrl }) {
+export default function IDeviceHelpTracker({ feed, report, links, done, channelUrl, feedUrl }) {
   const [tab, setTab] = useState("opportunities");
   const [type, setType] = useState("All");
   const [now] = useState(() => Date.now());
@@ -285,7 +286,7 @@ export default function IDeviceHelpTracker({ feed, report, links, channelUrl, fe
             <StaggerGrid columns={{ minWidth: 340, max: 3, repeat: "fit" }}>
               {shown.map((o, k) => (
                 <RevealItem key={`${type}-${k}`}>
-                  <OpportunityCard o={o} uploadsById={uploadsById} href={links?.[o.topic]} />
+                  <OpportunityCard o={o} uploadsById={uploadsById} href={links?.[o.topic]} isDone={Boolean(done?.[o.topic])} />
                 </RevealItem>
               ))}
             </StaggerGrid>
