@@ -26,8 +26,40 @@ function validateChannel(channel) {
   return typeof channel === "string" && VALID_CHANNELS.has(channel);
 }
 
+// Statuses used to be saved per model ("...#Title@18"). A topic now has one
+// status in every model view, saved under the plain key.
 function baseTopicKey(key) {
-  return key.replace(/@[^@]+$/, "");
+  return key.replace(/@[^@\s]+$/, "");
+}
+
+const escapeRx = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** The plain key and any old per-model copies of it. */
+const allCopies = (channel, key) => ({
+  channel,
+  key: { $regex: `^${escapeRx(key)}(@[^@\\s]+)?$` },
+});
+
+// When old copies disagree, the furthest-along status wins.
+const RANK = { Done: 4, Made: 4, Dropped: 3, "In progress": 2, Script: 2 };
+const rankOf = (s) => RANK[s] || 1;
+
+/** One status per topic: folds old "@model" copies into the plain key, keeping the first Done time. */
+function foldCopies(docs) {
+  const byKey = new Map();
+  for (const doc of docs) {
+    const id = `${doc.channel}|${baseTopicKey(doc.key)}`;
+    const have = byKey.get(id);
+    const doc2 = { ...doc, key: baseTopicKey(doc.key) };
+    if (!have) {
+      byKey.set(id, doc2);
+      continue;
+    }
+    const better = rankOf(doc2.status) > rankOf(have.status) ? doc2 : have;
+    const times = [have, doc2].filter((d) => d.status === better.status && d.doneAt);
+    const first = times.sort((a, b) => new Date(a.doneAt) - new Date(b.doneAt))[0];
+    byKey.set(id, first ? { ...better, doneAt: first.doneAt, doneBy: first.doneBy } : better);
+  }
+  return [...byKey.values()];
 }
 
 /**
@@ -78,7 +110,7 @@ async function handleGET(request, _context, session) {
     const doneAt = {};
     // and who marked it (when known)
     const doneBy = {};
-    for (const doc of docs) {
+    for (const doc of foldCopies(docs)) {
       if (channel) {
         statuses[doc.key] = doc.status;
         if (doc.doneAt) doneAt[doc.key] = doc.doneAt;
@@ -121,19 +153,30 @@ async function upsertStatus({ channel, key, status }, by) {
 
   const [col, topicsCol] = await Promise.all([getStatusCollection(), getTopicsCollection()]);
   const now = new Date();
-  const topicKey = baseTopicKey(key);
+  key = baseTopicKey(key);
 
   if (DEFAULT_STATUSES.has(status)) {
     await Promise.all([
-      col.deleteOne({ channel, key }),
-      topicsCol.updateOne({ channel, key: topicKey }, { $set: { status, updatedAt: now } }),
+      col.deleteMany(allCopies(channel, key)),
+      topicsCol.updateOne({ channel, key }, { $set: { status, updatedAt: now } }),
     ]);
     return Response.json({ ok: true, channel, key, status, deleted: true });
   }
 
+  // keep the first Done time when an old model copy was already Done
+  let update = statusUpdate(channel, key, status, now, by);
+  if (status === "Done") {
+    const old = await col
+      .find({ ...allCopies(channel, key), status: "Done", doneAt: { $exists: true } })
+      .sort({ doneAt: 1 })
+      .limit(1)
+      .next();
+    if (old) update = { $set: { ...update.$set, doneAt: old.doneAt, doneBy: old.doneBy ?? by } };
+  }
+  await col.deleteMany({ channel, key: { $regex: `^${escapeRx(key)}@[^@\\s]+$` } });
   await Promise.all([
-    col.updateOne({ channel, key }, statusUpdate(channel, key, status, now, by), { upsert: true }),
-    topicsCol.updateOne({ channel, key: topicKey }, { $set: { status, updatedAt: now } }),
+    col.updateOne({ channel, key }, update, { upsert: true }),
+    topicsCol.updateOne({ channel, key }, { $set: { status, updatedAt: now } }),
   ]);
 
   return Response.json({ ok: true, channel, key, status, updatedAt: now });
@@ -168,11 +211,13 @@ async function handlePATCH(request, _context, session) {
       const topicOps = [];
       const now = new Date();
 
-      for (const [key, status] of Object.entries(statuses)) {
-        if (typeof key !== "string" || !key.trim() || !VALID_STATUSES.has(status)) continue;
+      for (const [rawKey, status] of Object.entries(statuses)) {
+        if (typeof rawKey !== "string" || !rawKey.trim() || !VALID_STATUSES.has(status)) continue;
+        const key = baseTopicKey(rawKey);
         if (DEFAULT_STATUSES.has(status)) {
-          ops.push({ deleteOne: { filter: { channel, key } } });
+          ops.push({ deleteMany: { filter: allCopies(channel, key) } });
         } else {
+          ops.push({ deleteMany: { filter: { channel, key: { $regex: `^${escapeRx(key)}@[^@\\s]+$` } } } });
           ops.push({
             updateOne: {
               filter: { channel, key },
@@ -183,7 +228,7 @@ async function handlePATCH(request, _context, session) {
         }
         topicOps.push({
           updateOne: {
-            filter: { channel, key: baseTopicKey(key) },
+            filter: { channel, key },
             update: { $set: { status, updatedAt: now } },
           },
         });
@@ -242,10 +287,11 @@ async function handleDELETE(request, _context, session) {
       return jsonError("Topic key is required.");
     }
 
+    key = baseTopicKey(key);
     const [res] = await Promise.all([
-      col.deleteOne({ channel, key }),
+      col.deleteMany(allCopies(channel, key)),
       topicsCol.updateOne(
-        { channel, key: baseTopicKey(key) },
+        { channel, key },
         { $set: { status: "Pending", updatedAt: now } }
       ),
     ]);
