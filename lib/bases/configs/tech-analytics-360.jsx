@@ -8,13 +8,31 @@ const config = {
   searchPlaceholder: "Find an account or app",
   storageKey: "ta360-base",
   folderItemsLabel: "accounts and apps",
-  // Trend cards show in each device's Trending folder (lib/bases/trends.js); none stay a channel tab.
+  // Trending topics show in a Trending list inside their folder (lib/bases/trends.js); none stay a channel tab.
   // A card for "iPhone and Android" shows on both, sharing one status per topic.
   trendTabs: [],
   // Cards not listed go by trendMatch on their device text. An object splits a card's topics by title.
   trendPlaces: {
     "GTA 6 on PS5 and Xbox": ["Consoles"],
+    // iPhone-only steps stay off Android
+    "New phone for the holidays": ["iPhone", ["Android", /^(?!.*(iphone|apple)).*$/i]],
     "Gift card season": { Consoles: /playstation|steam|xbox|nintendo/i, iPhone: "*" },
+  },
+  // Which folder each trending topic goes to: its "Trending" list sits at the top of that folder.
+  // [title RegExp, folder]; first match wins, then the card's name is tried, then "*".
+  trendFolders: {
+    "*": [
+      [/spotify|youtube recap|apple music|replay|netflix|wrapped/i, "Streaming"],
+      [/whatsapp|imessage|facetime|messenger|telegram/i, "Messaging"],
+      [/facebook|instagram|meta verified|tiktok/i, "Social Media"],
+      [/roblox|playstation|psn|steam|gta|xbox|epic games/i, "Gaming Accounts"],
+      [/bank|chase|zelle|apple pay|paypal|gift card/i, "Money & Payments"],
+      [/authenticator|passkey|password/i, "Security & Passwords"],
+      [/icloud|google drive|dropbox|onedrive/i, "Cloud Storage"],
+      [/gmail|outlook|\bmail\b/i, "Email"],
+      ["*", "Main Accounts"],
+    ],
+    Consoles: [["*", "Console Accounts"]],
   },
   trendMatch: [
     [/iphone|\bios\b|apple/i, "iPhone"],

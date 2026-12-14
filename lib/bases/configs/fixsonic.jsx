@@ -14,13 +14,39 @@ const config = {
     "--hl": "light-dark(#eeedfc,#211f3d)",
   },
   folderItemsLabel: "accounts and apps",
-  // Trend cards show in each console's Trending folder (lib/bases/trends.js); none stay a channel tab.
+  // Trending topics show in a Trending list inside their folder (lib/bases/trends.js); none stay a channel tab.
   trendTabs: [],
   // Which console a trend card goes to. Cards not listed go by trendMatch on their device text.
   // An object splits a card's topics by title.
   trendPlaces: {
     "Christmas: new console setup": { Switch: /switch/i, Quest: /quest/i, PS5: "*" },
     "Roblox connection errors": { Mobile: /iphone|android/i, "PC games": "*" },
+  },
+  // Which folder each trending topic goes to: its "Trending" list sits at the top of that folder.
+  // [title RegExp, folder]; first match wins, then the card's name is tried, then "*".
+  trendFolders: {
+    PS5: [
+      [/dualsense|controller|pair/i, "Controllers and accessories"],
+      [/ea fc|gta|roblox/i, "Games"],
+      ["*", "PS5 system"],
+    ],
+    Switch: [
+      [/switch 2/i, "Switch 2 system"],
+      ["*", "Switch and OLED system"],
+    ],
+    Quest: [
+      [/controller/i, "Quest controllers"],
+      [/\bgames?\b/i, "Quest games"],
+      ["*", "Quest headset"],
+    ],
+    Mobile: [
+      [/android/i, "Android games"],
+      ["*", "iPhone games"],
+    ],
+    "PC games": [
+      [/steam|launcher|epic/i, "Launchers"],
+      ["*", "PC games"],
+    ],
   },
   trendMatch: [
     [/portal/i, "Portal"],

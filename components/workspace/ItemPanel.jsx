@@ -190,7 +190,7 @@ export default function ItemPanel({ ctx, sel, filter, initialQuery = "", actions
           `${done} done`,
           `${inProgress} in progress`,
           ...(dropped ? [`${dropped} dropped`] : []),
-          `${x.c ?? 0} ${F.trend || isTrendTab(config, deviceName) ? "videos already on the channel" : `${deviceName} videos on the channel`}`,
+          `${x.c ?? 0} ${it.trend || isTrendTab(config, deviceName) ? "videos already on the channel" : `${deviceName} videos on the channel`}`,
         ].join(" · ")}
       </Text>
 

@@ -8,9 +8,21 @@ const config = {
   searchPlaceholder: "Find a folder or list",
   storageKey: "sa360-base",
   folderItemsLabel: "lists",
-  // Trend cards show in each tab's Trending folder (lib/bases/trends.js); none stay a channel tab.
+  // Trending topics show in a Trending list inside their folder (lib/bases/trends.js); none stay a channel tab.
   trendTabs: [],
   // Which tab a trend card goes to, by its device text (Windows PC when nothing matches).
+  // Which folder each trending topic goes to: its "Trending" list sits at the top of that folder.
+  // [title RegExp, folder]; first match wins, then the card's name is tried, then "*".
+  trendFolders: {
+    "Windows PC": [
+      [/won'?t boot|crash(es)? at boot|black screen/i, "Won't boot / black screen"],
+      [/memory integrity|core isolation|secure boot|defender|bitlocker/i, "Security (Defender, BitLocker)"],
+      [/driver/i, "Drivers"],
+      [/\busb\b|\bdac\b|headset|sound|audio/i, "Sound"],
+      [/\bkb\d|update|2\dh2/i, "Windows Update"],
+      ["*", "Settings and hidden features"],
+    ],
+  },
   trendMatch: [
     [/laptop/i, "Windows laptops"],
     [/\bgpu\b|\bram\b|\bssd\b|motherboard/i, "PC parts"],

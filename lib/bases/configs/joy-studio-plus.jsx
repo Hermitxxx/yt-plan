@@ -8,7 +8,7 @@ const config = {
   searchPlaceholder: "Find a folder or list",
   storageKey: "js-base",
   folderItemsLabel: "lists",
-  // Updates stays a channel tab of cards. Trend cards show in each device's Trending folder (lib/bases/trends.js).
+  // Updates stays a channel tab of cards. Trending topics show in a Trending list inside their folder (lib/bases/trends.js).
   trendTabs: ["Updates"],
   // Which device a trend card goes to. Cards not listed (new ones, iDeviceHelp tracker cards)
   // go by trendMatch on their device text. An object splits a card's topics by title.
@@ -16,6 +16,72 @@ const config = {
     "Apple HomeView": ["HomePod"],
     "OLED MacBook Pro eye strain": ["Mac"],
     "New Apple gifts for Christmas": { "Apple Watch": /apple watch/i, AirPods: /airpods/i, Mac: /\bmac\b/i, iPhone: "*" },
+  },
+  // Which folder each trending topic goes to: its "Trending" list sits at the top of that folder.
+  // [title RegExp, folder]; first match wins, then the card's name is tried, then "*".
+  trendFolders: {
+    iPhone: [
+      [/face id/i, "Face ID and Security"],
+      [/battery|charg|getting hot|drain/i, "Battery and Charging"],
+      [/camera|aperture|focus|photo/i, "Camera"],
+      [/speaker|ringing|vibrat|silent|sound|volume/i, "Sound"],
+      [/signal|\bsos\b|5g|wi-?fi|e?sim\b|sim tray|sms|verification code|carplay|pairing|usb|no service|bluetooth|airdrop/i, "Connectivity"],
+      [/lag|freez|restart|crash|faster|slow|spinning/i, "Performance"],
+      [/screen|display|bright|auto lock|dynamic island|touch|crease|hinge|standby|always on/i, "Display"],
+      [/tips|tricks|hidden/i, "Hidden tricks"],
+      [/update|downgrade|is out/i, "Updates (iOS)"],
+      ["*", "Settings and Features"],
+    ],
+    iPad: [
+      [/battery|charg/i, "Battery and Charging"],
+      [/pencil/i, "Apple Pencil"],
+      [/keyboard|trackpad/i, "Keyboard and Trackpad"],
+      [/display|screen(?! time)|bright|nano-texture/i, "Display"],
+      [/wi-?fi|bluetooth|cellular/i, "Connectivity"],
+      [/update/i, "Updates (iPadOS)"],
+      ["*", "Settings and Features"],
+    ],
+    "Apple Watch": [
+      [/battery|charg/i, "Battery and Charging"],
+      [/health|heart|sleep|fitness/i, "Health and Fitness"],
+      [/workout/i, "Workouts"],
+      [/notification/i, "Notifications"],
+      [/restart|lag|slow|freez/i, "Performance"],
+      [/update/i, "Updates (watchOS)"],
+      [/watch face|display/i, "Display and Watch faces"],
+      ["*", "Pairing and setup"],
+    ],
+    Mac: [
+      [/return or exchange|settings to change/i, "Settings and Features"],
+      [/battery|charg/i, "Battery and Charging (MacBook)"],
+      [/display|screen|flicker|eye|night shift|monitor/i, "Display and external monitors"],
+      [/keyboard|trackpad|mouse/i, "Keyboard, Trackpad and Mouse"],
+      [/wi-?fi|bluetooth/i, "Wi-Fi and Bluetooth"],
+      [/lag|frozen|freez|spinning|slow|heat|hot\b/i, "Performance and heat"],
+      [/rosetta|\bapps?\b/i, "Apps and Software"],
+      [/update/i, "Updates (macOS)"],
+      [/continuity|airdrop|handoff/i, "Continuity"],
+      ["*", "Settings and Features"],
+    ],
+    AirPods: [
+      [/battery|charg|case\b/i, "Battery and case"],
+      [/noise|quiet|loud|sound|volume(?! swipe)/i, "Sound and noise control"],
+      [/swipe|gesture|press|controls?\b/i, "Controls and gestures"],
+      [/\bmic|calls?\b/i, "Microphone and calls"],
+      [/pair|connect/i, "Connection and pairing"],
+      [/firmware|update/i, "Firmware updates"],
+      [/hearing|health/i, "Health and hearing"],
+      ["*", "Hidden tricks"],
+    ],
+    HomePod: [
+      [/set ?up|mount|what is/i, "Setup"],
+      [/reset|update/i, "Updates and reset"],
+      [/wi-?fi|connection/i, "Wi-Fi and connection"],
+      [/home app|intercom|lock the door|garage/i, "Home hub and Intercom"],
+      [/siri|timer|alarm/i, "Siri and voice"],
+      [/sound|stereo|music/i, "Sound and stereo pair"],
+      ["*", "Setup"],
+    ],
   },
   trendMatch: [
     [/iphone|\bios\b|siri/i, "iPhone"],

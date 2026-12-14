@@ -11,26 +11,16 @@ import { ClickableCard } from "@astryxdesign/core/ClickableCard";
 import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Link } from "@astryxdesign/core/Link";
-import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { FireIcon } from "@heroicons/react/24/outline";
 import { isRowClosed, trendRows } from "@/lib/bases/logic";
 import { RevealItem, StaggerGrid } from "./motion";
 import { svgIcon } from "./svgIcon";
 
-// A device's Trending folder (and JOy's Updates tab): one card per trend with heat, why it matters and its first topics.
-export default function TrendBoard({ ctx, f = 0, actions }) {
+// Trending (and Updates) tab: one card per trend with heat, why it matters and its first topics.
+export default function TrendBoard({ ctx, actions }) {
   const { config, all, folders, deviceName, st } = ctx;
   const isUpdates = deviceName === "Updates";
-  const items = folders[f]?.items || [];
-
-  if (!items.length) {
-    return (
-      <EmptyState
-        title="No trends right now"
-        description={`Nothing is trending for ${deviceName} at the moment. New trend cards for ${deviceName} show up here.`}
-      />
-    );
-  }
+  const items = folders[0]?.items || [];
 
   return (
     <VStack gap={5}>
@@ -50,7 +40,7 @@ export default function TrendBoard({ ctx, f = 0, actions }) {
                 label={`Open ${x.n}`}
                 padding={5}
                 height="100%"
-                onClick={() => (x.link ? actions.goLink(x.link) : actions.selectItem(f, i))}
+                onClick={() => (x.link ? actions.goLink(x.link) : actions.selectItem(0, i))}
               >
                 <VStack gap={4}>
                   {(x.today || x.tracker) && (

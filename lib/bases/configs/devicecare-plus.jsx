@@ -8,9 +8,24 @@ const config = {
   searchPlaceholder: "Find a brand or model",
   storageKey: "dcplus-base",
   folderItemsLabel: "brand and model lists",
-  // Trend cards show in each brand's Trending folder (lib/bases/trends.js); none stay a channel tab.
+  // Trending topics show in a Trending list inside their folder (lib/bases/trends.js); none stay a channel tab.
   trendTabs: [],
   // Which brand a trend card goes to, by its device text.
+  // Which folder each trending topic goes to: its "Trending" list sits at the top of that folder.
+  // [title RegExp, folder]; first match wins, then the card's name is tried, then "*".
+  trendFolders: {
+    "*": [
+      [/\bsim\b|mobile data|\b5g\b|\blte\b|wi-?fi calling|\bcalls?\b|esim/i, "SIM / Mobile data / eSIM / Calls"],
+      [/wi-?fi|internet/i, "Wi-Fi and Internet"],
+      [/bluetooth/i, "Bluetooth"],
+      [/battery|charg|drain/i, "Battery and Charging"],
+      [/overheat|heat|\bhot\b|lag|slow|stuck on logo|restart/i, "Performance and Heat"],
+      [/touch|screen|display/i, "Display"],
+      [/update|eligible/i, "Software updates"],
+      [/camera/i, "Camera"],
+      ["*", "Settings and hidden features"],
+    ],
+  },
   trendMatch: [
     [/samsung|galaxy|one ui/i, "Samsung Galaxy"],
     [/pixel/i, "Google Pixel"],
