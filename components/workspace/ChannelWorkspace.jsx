@@ -24,6 +24,8 @@ const TrendBoard = dynamic(() => import("./TrendBoard"));
 
 /** Totals over one device's researched lists, with saved statuses applied. */
 function deviceTotals(device, st) {
+  // a trending topic shows in its folder and in the device's Trending folder: count it once
+  const seen = new Set();
   let total = 0;
   let done = 0;
   let inProgress = 0;
@@ -34,6 +36,8 @@ function deviceTotals(device, st) {
         [-1, ...(item.apps || []).map((_, a) => a)].forEach((a) => {
           const x = a >= 0 ? item.apps[a] : item;
           rowsOf(x.p || [], `${device.d}/${item.n}${a >= 0 ? ">" + x.n : ""}`).forEach((r) => {
+            if (seen.has(r.key)) return;
+            seen.add(r.key);
             total++;
             if (r.up || st[r.key] === "Done") done++;
             else if (st[r.key] === "In progress") inProgress++;
