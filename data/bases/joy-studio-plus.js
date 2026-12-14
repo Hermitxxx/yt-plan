@@ -2580,6 +2580,151 @@ const topics = [
                 ]
               ]
             ]
+          },
+          {
+            n: "Apple HomeView",
+            ic: "home",
+            heat: 5,
+            since: "launch Nov, 27.3 out 10 Dec",
+            today: true,
+            dev: "Apple HomeView",
+            why: "Apple's new home smart display is the biggest breakout in Apple searches (\"what is Apple HomeView\", \"HomeView wall mount\", \"HomeView price\", Viral Mint 14 Dec). Early owners report setup failures and Siri, timer and Photos complaints (Macworld), and HomeView 27.3 (10 Dec) added Siri control of smart locks and garage doors. Using ChatGPT, Gemini or Claude on it is an AI app topic for Tech Analytics 360.",
+            c: 0,
+            ex: [],
+            p: [
+              [
+                null,
+                [
+                  {"t":"What is Apple HomeView, and what can it actually do at home","u":[],"v":"breakout search","hot":1},
+                  {"t":"Apple HomeView \"Unable to Set Up\" or \"Setup Failed\": fixes in the right order","u":[],"v":"only the home owner can set it up (Apple)","hot":1},
+                  {"t":"Apple HomeView stuck on the software update during setup","u":[],"v":"ships on older software, needs 27.2+"},
+                  {"t":"Apple HomeView not showing up in the Home app on iPhone","u":[],"v":""},
+                  {"t":"Apple HomeView Wi-Fi alert or keeps losing connection","u":[],"v":"uses your iPhone's Wi-Fi network"},
+                  {"t":"Mount Apple HomeView on the wall: what you need and where to put it","u":[],"v":"\"homeview wall mount\" rising"},
+                  {"t":"Lock the door and close the garage with Siri on Apple HomeView (27.3)","u":[],"v":"new in 27.3"},
+                  {"t":"Apple HomeView timers, alarms or Siri not working right","u":[],"v":"common early complaint"},
+                  {"t":"Show your photos on Apple HomeView (and fix Photos not loading)","u":[],"v":""},
+                  {"t":"Reset Apple HomeView and set it up again","u":[],"v":""}
+                ]
+              ]
+            ]
+          },
+          {
+            n: "OLED MacBook Pro eye strain",
+            ic: "laptop",
+            heat: 4,
+            since: "6 Nov, Apple checking since early Dec",
+            today: true,
+            dev: "MacBook Pro (M6, OLED)",
+            why: "Some owners of the new OLED MacBook Pro report headaches, eye strain and dizziness. Notebookcheck measured 240 Hz flicker below full brightness, and Apple Support has been contacting owners (MacRumors, Curb Cuts 7 Dec). There's no macOS fix yet, and \"macbook proled\" is a breakout search (Viral Mint). Many owners are still inside the holiday return window.",
+            c: 0,
+            ex: [],
+            p: [
+              [
+                null,
+                [
+                  {"t":"New OLED MacBook Pro giving you headaches or eye strain? What to try first","u":[],"v":"Apple is investigating","hot":1},
+                  {"t":"Does the OLED MacBook Pro screen flicker? How to check yours","u":[],"v":"flicker is below 100% brightness"},
+                  {"t":"Mac display settings that are easier on your eyes (Night Shift, True Tone, Reduce White Point)","u":[],"v":"verify each on macOS 27"},
+                  {"t":"Return or exchange a new MacBook Pro during the holiday return window","u":[],"v":"check Apple's current dates"},
+                  {"t":"Use the touch screen on the new MacBook Pro (and when the trackpad is better)","u":[],"v":"\"macbook pro touch screen\" rising"},
+                  {"t":"Settings to change first on a new MacBook Pro M6","u":[],"v":"gift season"}
+                ]
+              ]
+            ]
+          },
+          {
+            n: "iPhone losing signal after iOS 27.2.1",
+            ic: "wifi",
+            heat: 4,
+            since: "reports since late Nov",
+            today: false,
+            dev: "iPhone 15, 16 and 17",
+            why: "The most reported recent iOS bug: iPhone 15, 16 and 17 dropping to No Service or SOS after iOS 27.2 and 27.2.1, plus some iPhones not showing up on a Mac or PC over USB after 27.2. Apple hasn't confirmed it yet, and these are reader reports, so check before scripting. iOS 27.3 is due this week, so add whether it fixes it. iPhone 18 No Service is already covered elsewhere.",
+            c: 0,
+            ex: [],
+            p: [
+              [
+                null,
+                [
+                  {"t":"iPhone keeps losing signal or showing SOS after iOS 27.2.1","u":[],"v":"iPhone 15, 16, 17 reports","hot":1},
+                  {"t":"eSIM showing No Service after the iOS update, what to do","u":[],"v":""},
+                  {"t":"iPhone signal keeps dropping: 4 checks before you call your carrier","u":[],"v":"carrier settings update, SIM, network reset"},
+                  {"t":"Does iOS 27.3 fix the signal drops? What to check after updating","u":[],"v":"Respond on release day"},
+                  {"t":"iPhone not showing up on Mac or PC over USB after iOS 27.2","u":[],"v":"reader reports"}
+                ]
+              ]
+            ]
+          },
+          {
+            n: "New AirPods 5 for Christmas",
+            ic: "buds",
+            heat: 3,
+            since: "Black Friday, peaks 25 Dec",
+            today: false,
+            dev: "AirPods 5 and AirPods Pro 3",
+            why: "\"AirPods 5 with wireless charging case\" and \"AirPods Pro 3 vs AirPods 5\" are rising fast as gift searches (Viral Mint 14 Dec). Both AirPods 5 models have noise cancelling, but only the $149 one has the wireless case and Find My speaker (Apple). People are confused about which one they got.",
+            c: 0,
+            ex: [],
+            p: [
+              [
+                null,
+                [
+                  {"t":"AirPods 5 vs AirPods 5 with Wireless Charging Case: which one did you get?","u":[],"v":"$129 vs $149","hot":1},
+                  {"t":"Turn on noise cancelling on AirPods 5","u":[],"v":"both models have it"},
+                  {"t":"AirPods 5 vs AirPods Pro 3: which to buy as a gift","u":[],"v":"rising"},
+                  {"t":"Charge the AirPods 5 case on a MagSafe or Apple Watch charger","u":[],"v":"wireless case only"},
+                  {"t":"Use the volume swipe on AirPods 5 stems","u":[],"v":"wireless case model"}
+                ]
+              ]
+            ]
+          },
+          {
+            n: "New OLED iPad mini",
+            ic: "pad",
+            heat: 3,
+            since: "out 6 Nov",
+            today: false,
+            dev: "iPad mini (A20 Pro, OLED)",
+            why: "The first OLED iPad mini (A20 Pro, from $699) is a popular holiday gift, and \"iPad mini 8\" and \"iPad mini OLED\" are rising (Viral Mint). Reviews praise the screen, but it's still 60Hz and the nano-texture option dulls the OLED look (Gizmodo). We have no topics for it yet.",
+            c: 0,
+            ex: [],
+            p: [
+              [
+                null,
+                [
+                  {"t":"Set up a new iPad mini and move everything from your old iPad","u":[],"v":"gift season","hot":1},
+                  {"t":"Set up an iPad mini for your kid with Screen Time","u":[],"v":"gift season"},
+                  {"t":"Best display settings for the new OLED iPad mini","u":[],"v":""},
+                  {"t":"Clean a nano-texture iPad mini screen without damaging it","u":[],"v":"use Apple's polishing cloth"},
+                  {"t":"Pair Apple Pencil Pro with the new iPad mini","u":[],"v":""},
+                  {"t":"Make the iPad mini battery last longer","u":[],"v":""}
+                ]
+              ]
+            ]
+          },
+          {
+            n: "New Apple Watch Series 12",
+            ic: "watch",
+            heat: 3,
+            since: "Black Friday, peaks 25 Dec",
+            today: false,
+            dev: "Apple Watch Series 12",
+            why: "Searches for \"Apple Watch Series 12 46mm\" and \"42mm\" are up 600 to 1300% as people buy gifts (Viral Mint 14 Dec). The new parts are the health sensors, Readiness Score, Health Age and fast charging. Battery, restart and skin-redness topics are already in the plan, so this card covers new-owner how-tos only.",
+            c: 0,
+            ex: [],
+            p: [
+              [
+                null,
+                [
+                  {"t":"Apple Watch Series 12: 42mm or 46mm, which size to pick","u":[],"v":"top rising search","hot":1},
+                  {"t":"First 10 settings to change on a new Apple Watch Series 12","u":[],"v":""},
+                  {"t":"Check your Health Age on Apple Watch Series 12","u":[],"v":"new on Series 12"},
+                  {"t":"Apple Watch Series 12 vs Series 11: is anything different for you?","u":[],"v":""},
+                  {"t":"Fast charge Apple Watch Series 12 (which chargers work)","u":[],"v":"15 min = up to 12 hours"}
+                ]
+              ]
+            ]
           }
         ]
       }
