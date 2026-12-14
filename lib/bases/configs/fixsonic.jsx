@@ -14,7 +14,23 @@ const config = {
     "--hl": "light-dark(#eeedfc,#211f3d)",
   },
   folderItemsLabel: "accounts and apps",
-  trendTabs: ["Trending"],
+  // Trend cards show in each console's Trending folder (lib/bases/trends.js); none stay a channel tab.
+  trendTabs: [],
+  // Which console a trend card goes to. Cards not listed go by trendMatch on their device text.
+  // An object splits a card's topics by title.
+  trendPlaces: {
+    "Christmas: new console setup": { Switch: /switch/i, Quest: /quest/i, PS5: "*" },
+    "Roblox connection errors": { Mobile: /iphone|android/i, "PC games": "*" },
+  },
+  trendMatch: [
+    [/portal/i, "Portal"],
+    [/ps5|playstation/i, "PS5"],
+    [/switch/i, "Switch"],
+    [/quest/i, "Quest"],
+    [/xbox/i, "Xbox"],
+    [/iphone|android|mobile/i, "Mobile"],
+    [/\bpc\b|steam/i, "PC games"],
+  ],
   autoFirstApp: true,
   emptyListText: "No topics yet. This list is waiting for research.",
   appsHeading: (folder, item) => `Problem areas in ${item.n}. Tap one to see its problem list`,

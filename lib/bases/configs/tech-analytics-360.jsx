@@ -8,7 +8,21 @@ const config = {
   searchPlaceholder: "Find an account or app",
   storageKey: "ta360-base",
   folderItemsLabel: "accounts and apps",
-  trendTabs: ["Trending"],
+  // Trend cards show in each device's Trending folder (lib/bases/trends.js); none stay a channel tab.
+  // A card for "iPhone and Android" shows on both, sharing one status per topic.
+  trendTabs: [],
+  // Cards not listed go by trendMatch on their device text. An object splits a card's topics by title.
+  trendPlaces: {
+    "GTA 6 on PS5 and Xbox": ["Consoles"],
+    "Gift card season": { Consoles: /playstation|steam|xbox|nintendo/i, iPhone: "*" },
+  },
+  trendMatch: [
+    [/iphone|\bios\b|apple/i, "iPhone"],
+    [/android/i, "Android"],
+    [/\bpc\b|windows|mac|computer/i, "Computer"],
+    [/\btv\b/i, "TV"],
+    [/console|ps5|xbox|switch/i, "Consoles"],
+  ],
   rankedSearch: true,
   // Used for an account or app that has no researched list yet ({n} = its name)
   genericProblems: [

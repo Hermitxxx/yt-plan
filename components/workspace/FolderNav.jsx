@@ -171,7 +171,7 @@ export default function FolderNav({ ctx, sel, openFolders, actions }) {
           <VStack gap={0} data-folder-items="">
             <List density="compact" edge="flush">
               <ListItem
-                label="Folder overview"
+                label={F.trend ? "All trends" : "Folder overview"}
                 startContent={<Icon icon={Squares2X2Icon} size="sm" color="secondary" />}
                 isSelected={sel.f === f && sel.i < 0}
                 onClick={() => actions.selectFolder(f)}

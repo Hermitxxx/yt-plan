@@ -116,8 +116,8 @@ function OpportunityCard({ o, uploadsById, href, isDone }) {
           <MetadataListItem label="Confidence and evidence">{o.evidence}</MetadataListItem>
           {o.inPlan && <MetadataListItem label="In the topic plan">{o.inPlan}</MetadataListItem>}
           {o.trend && !/^Already planned: Trending/.test(o.inPlan || "") && (
-            <MetadataListItem label="On the Trending tab">
-              <Link href="/joy-studio-plus?tab=Trending">{o.trend}</Link>
+            <MetadataListItem label="Trend card">
+              <Link href={`/joy-studio-plus?tab=Trending&item=${encodeURIComponent(o.trend)}`}>{o.trend}</Link>
             </MetadataListItem>
           )}
         </MetadataList>
@@ -197,7 +197,7 @@ export default function IDeviceHelpTracker({ feed, report, links, done, channelU
         description={`${feed.checkedAt ? `Checked ${fmtStamp(feed.checkedAt)} from the ${feed.source.toLowerCase()}` : "Not checked yet"}${feed.isRefreshing ? " · checking YouTube for new uploads" : ""}${report ? ` · report from ${fmtStamp(report.runAt)}` : ""}`}
         end={
           <HStack gap={3} vAlign="center">
-            <Link href="/joy-studio-plus?tab=Trending">Trending tab</Link>
+            <Link href="/joy-studio-plus?tab=Trending">Trending</Link>
             <Link href={channelUrl} isExternalLink>
               Channel
             </Link>

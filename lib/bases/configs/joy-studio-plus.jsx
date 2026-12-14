@@ -8,7 +8,25 @@ const config = {
   searchPlaceholder: "Find a folder or list",
   storageKey: "js-base",
   folderItemsLabel: "lists",
-  trendTabs: ["Trending", "Updates"],
+  // Updates stays a channel tab of cards. Trend cards show in each device's Trending folder (lib/bases/trends.js).
+  trendTabs: ["Updates"],
+  // Which device a trend card goes to. Cards not listed (new ones, iDeviceHelp tracker cards)
+  // go by trendMatch on their device text. An object splits a card's topics by title.
+  trendPlaces: {
+    "Apple HomeView": ["HomePod"],
+    "OLED MacBook Pro eye strain": ["Mac"],
+    "New Apple gifts for Christmas": { "Apple Watch": /apple watch/i, AirPods: /airpods/i, Mac: /\bmac\b/i, iPhone: "*" },
+  },
+  trendMatch: [
+    [/iphone|\bios\b|siri/i, "iPhone"],
+    [/ipad/i, "iPad"],
+    [/watch/i, "Apple Watch"],
+    [/\bmac|macos/i, "Mac"],
+    [/airpods/i, "AirPods"],
+    [/apple tv|tvos/i, "Apple TV"],
+    [/homepod|homeview/i, "HomePod"],
+    [/vision/i, "Vision Pro"],
+  ],
   autoFirstApp: true,
   forceFirstApp: true,
   emptyListText: "Not researched yet.",

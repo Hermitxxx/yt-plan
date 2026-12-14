@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { HStack } from "@astryxdesign/core/HStack";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Layout, LayoutContent, LayoutPanel } from "@astryxdesign/core/Layout";
@@ -10,6 +10,7 @@ import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { BASE_CONFIGS } from "@/lib/bases/configs";
 import { currentModel, firstApp, isTrendTab, mergeCustomTopics, rowsOf } from "@/lib/bases/logic";
 import { useBaseSync } from "@/lib/bases/useBaseSync";
+import { TREND_SOURCE, placeTrends, trendDeviceIndex } from "@/lib/bases/trends";
 import { Reveal } from "./motion";
 import FolderNav from "./FolderNav";
 import dynamic from "next/dynamic";
@@ -32,7 +33,7 @@ function deviceTotals(device, st) {
       for (const item of folder.items) {
         [-1, ...(item.apps || []).map((_, a) => a)].forEach((a) => {
           const x = a >= 0 ? item.apps[a] : item;
-          rowsOf(x.p || [], `${device.d}/${item.n}${a >= 0 ? ">" + x.n : ""}`).forEach((r) => {
+          rowsOf(x.p || [], `${item.sk || device.d}/${item.n}${a >= 0 ? ">" + x.n : ""}`).forEach((r) => {
             total++;
             if (r.up || st[r.key] === "Done") done++;
             else if (st[r.key] === "In progress") inProgress++;
@@ -45,7 +46,18 @@ function deviceTotals(device, st) {
   return { total, done, inProgress, dropped, left: total - done - dropped };
 }
 
-const initialSelection = (config, all, d) => ({ f: 0, i: isTrendTab(config, all[d].d) ? -1 : 0, a: -1 });
+/**
+ * What a device opens on: a trend tab's cards; else its Trending folder when something
+ * trends there, or its first list when the Trending folder is empty.
+ */
+function initialSelection(config, all, d) {
+  const device = all[d];
+  if (isTrendTab(config, device.d)) return { f: 0, i: -1, a: -1 };
+  const first = device.folders[0];
+  if (first?.trend && !first.items.length && device.folders[1]?.items.length) return { f: 1, i: 0, a: -1 };
+  if (first?.trend) return { f: 0, i: -1, a: -1 };
+  return { f: 0, i: 0, a: -1 };
+}
 
 /** Where a "Go to topic" link points (?item=&app=&topic=), or null when it names no list on this tab. */
 function targetSelection(device, target) {
@@ -66,13 +78,25 @@ export default function ChannelWorkspace({ slug, lane, topics, initialTab, initi
     channel: slug,
     storageKey: config.storageKey,
   });
-  const all = useMemo(() => mergeCustomTopics(topics, customTopics), [topics, customTopics]);
+  // trend cards are kept under one "Trending" list in the data and shown inside each device
+  const all = useMemo(() => placeTrends(mergeCustomTopics(topics, customTopics), config), [topics, customTopics, config]);
 
-  const startDevice = Math.max(0, all.findIndex((d) => d.d === initialTab));
+  // old links (?tab=Trending, Made today) open the device whose Trending folder has the card
+  let startIndex = all.findIndex((d) => d.d === initialTab);
+  if (startIndex < 0 && initialTab === TREND_SOURCE) startIndex = trendDeviceIndex(all, initialTarget?.item, initialTarget?.topic);
+  const startDevice = Math.max(0, startIndex);
+  // and the address then names that device, so the sidebar marks it
+  useEffect(() => {
+    if (initialTab !== TREND_SOURCE || !all[startDevice]) return;
+    const params = new URLSearchParams(window.location.search);
+    params.set("tab", all[startDevice].d);
+    window.history.replaceState(null, "", `?${params}`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [cur, setCur] = useState(startDevice);
   const [target] = useState(() => targetSelection(all[startDevice], initialTarget));
   const [sel, setSel] = useState(() => target || initialSelection(config, all, startDevice));
-  const [openFolders, setOpenFolders] = useState(() => new Set([target?.f ?? 0]));
+  const [openFolders, setOpenFolders] = useState(() => new Set([target?.f ?? initialSelection(config, all, startDevice).f]));
   const [filter, setFilter] = useState(() => (target && initialTarget?.topic ? "all" : "todo"));
   // a topic picked in the folder search (or opened from a link): its list opens filtered to that title
   const [topicQuery, setTopicQuery] = useState(() => (target && initialTarget?.topic) || "");
@@ -98,8 +122,9 @@ export default function ChannelWorkspace({ slug, lane, topics, initialTab, initi
     selectDevice(di) {
       setTopicQuery("");
       setCur(di);
-      setSel(initialSelection(config, all, di));
-      setOpenFolders(new Set([0]));
+      const first = initialSelection(config, all, di);
+      setSel(first);
+      setOpenFolders(new Set([first.f]));
       setFilter("todo");
     },
     toggleFolder(f) {
@@ -155,6 +180,13 @@ export default function ChannelWorkspace({ slug, lane, topics, initialTab, initi
   const panelKey = `${cur}-${current.f}-${current.i}-${current.a}-${model?.id || ""}-${topicQuery}`;
 
   const splitView = !(trendTab && current.i < 0) && !isNarrow;
+  // a device's Trending folder opens on its cards, beside the folder list
+  const folderBody = (f) =>
+    folders[f]?.trend ? (
+      <TrendBoard key={panelKey} ctx={ctx} f={f} actions={actions} />
+    ) : (
+      <FolderPanel key={panelKey} ctx={ctx} f={f} actions={actions} />
+    );
 
   return (
     // On desktop the split view fills the window: header fixed, folders and topics each scroll on their own.
@@ -204,7 +236,7 @@ export default function ChannelWorkspace({ slug, lane, topics, initialTab, initi
           <VStack gap={6}>
             <FolderNav ctx={ctx} sel={current} openFolders={openFolders} actions={actions} />
             {current.i < 0 ? (
-              <FolderPanel key={panelKey} ctx={ctx} f={current.f} actions={actions} />
+              folderBody(current.f)
             ) : (
               <ItemPanel key={panelKey} ctx={ctx} sel={current} filter={filter} initialQuery={topicQuery} actions={actions} />
             )}
@@ -221,7 +253,7 @@ export default function ChannelWorkspace({ slug, lane, topics, initialTab, initi
               content={
                 <LayoutContent label="Topics">
                   {current.i < 0 ? (
-                    <FolderPanel key={panelKey} ctx={ctx} f={current.f} actions={actions} />
+                    folderBody(current.f)
                   ) : (
                     <ItemPanel key={panelKey} ctx={ctx} sel={current} filter={filter} initialQuery={topicQuery} actions={actions} />
                   )}

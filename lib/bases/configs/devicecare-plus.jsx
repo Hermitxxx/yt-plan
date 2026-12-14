@@ -8,7 +8,17 @@ const config = {
   searchPlaceholder: "Find a brand or model",
   storageKey: "dcplus-base",
   folderItemsLabel: "brand and model lists",
-  trendTabs: ["Trending"],
+  // Trend cards show in each brand's Trending folder (lib/bases/trends.js); none stay a channel tab.
+  trendTabs: [],
+  // Which brand a trend card goes to, by its device text.
+  trendMatch: [
+    [/samsung|galaxy|one ui/i, "Samsung Galaxy"],
+    [/pixel/i, "Google Pixel"],
+    [/xiaomi|redmi|poco|hyperos/i, "Xiaomi / Redmi / POCO"],
+    [/vivo|oppo|realme|oneplus/i, "Other Android"],
+    [/watch/i, "Android watches"],
+    [/buds|earbuds/i, "Android earbuds"],
+  ],
   emptyListText: "Not researched yet.",
   appsHeading: (folder, item) => `Model lists inside ${item.n}. Tap one to see its problem list`,
   selfChip: () => "All models",

@@ -8,7 +8,20 @@ const config = {
   searchPlaceholder: "Find a folder or list",
   storageKey: "sa360-base",
   folderItemsLabel: "lists",
-  trendTabs: ["Trending"],
+  // Trend cards show in each tab's Trending folder (lib/bases/trends.js); none stay a channel tab.
+  trendTabs: [],
+  // Which tab a trend card goes to, by its device text (Windows PC when nothing matches).
+  trendMatch: [
+    [/laptop/i, "Windows laptops"],
+    [/\bgpu\b|\bram\b|\bssd\b|motherboard/i, "PC parts"],
+    [/monitor/i, "Monitors"],
+    [/\btv\b/i, "Smart TV"],
+    [/router|wi-?fi/i, "Routers & internet"],
+    [/printer/i, "Printers"],
+    [/alexa|google home|smart home|cctv/i, "Smart home"],
+    [/keyboard|mouse|webcam/i, "Keyboard / mouse / webcam"],
+    [/windows|\bpc\b/i, "Windows PC"],
+  ],
   noListText: "Not researched yet. Type \"next\" to Claude when it's this list's turn.",
   appsHeading: (folder, item) => `Versions inside ${item.n}. Tap one to see its topic list`,
   selfChip: (item) => `${item.n} itself`,

@@ -137,7 +137,7 @@ export default function MadeToday({ channels }) {
           {shown.map((t) => (
             <ListItem
               key={t.id}
-              href={`/${t.slug}?tab=${encodeURIComponent(t.device)}`}
+              href={`/${t.slug}?tab=${encodeURIComponent(t.device)}&item=${encodeURIComponent(t.item)}${t.app ? `&app=${encodeURIComponent(t.app)}` : ""}&topic=${encodeURIComponent(t.title)}`}
               label={t.title}
               description={[t.channel, t.device, t.item, t.app, t.by && `by ${t.by}`].filter(Boolean).join(" · ")}
               startContent={<Icon icon={CheckCircleSolid} size="md" color="success" />}
