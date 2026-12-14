@@ -14921,7 +14921,8 @@ const topics = [
                   {"t":"\"Your profile does not have permission to access GTA Online\"","u":[],"v":""},
                   {"t":"Play GTA 6 on two PS5s with Console Sharing and Offline Play","u":[],"v":""},
                   {"t":"Check which account bought GTA 6 before buying again","u":[],"v":""},
-                  {"t":"GTA 6 stuck on the first loading screen","u":[],"v":""}
+                  {"t":"GTA 6 stuck on the first loading screen","u":[],"v":""},
+                  {"t":"Suspended on Xbox or PSN after a GTA 6 clip auto-uploaded: turn off auto-upload and appeal","u":[],"v":"2 to 30 day suspensions reported, new"}
                 ]
               ]
             ],

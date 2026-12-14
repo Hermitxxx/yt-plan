@@ -3431,8 +3431,78 @@ const topics = [
             c: 1,
             ex: ["Here's How to Pre-load GTA 6 on PS5!"],
             link: [0,2,0],
-            why: "Still on patch 1.003 (no new patch yet, one is expected any day). New this week: Chapter 5 wardrobe softlock, Raul not calling, blurry graphics after the update, and PS5s shutting off mid-game. Opens the full GTA 6 PS5 lists, newest first.",
+            why: "Patch 1.003.001 came out on 8 Dec: it fixed Fully Catered, Power Play, The Cartel Heist, autosaves and the loot bag money glitch, but not the weather bug, missing outfits or the CE-108255-1 crash. Still open this week: Chapter 5 wardrobe softlock, Raul not calling, Cal and Wyman not texting. Opens the full GTA 6 PS5 lists, newest first.",
             p: []
+          },
+          {
+            n: "GTA 6 patch 1.003.001 and mission bugs",
+            ic: "game",
+            heat: 5,
+            since: "8 Dec",
+            today: true,
+            dev: "PS5",
+            c: 0,
+            ex: [],
+            why: "Patch 1.003.001 (8 Dec, PS5 and Xbox) fixed three story missions, but players still report crashes and side missions that never continue. No newer patch yet.",
+            p: [
+              [
+                null,
+                [
+                  {"t":"What GTA 6 update 1.003.001 fixed (and what's still broken) on PS5","u":[],"v":"out 8 Dec","hot":1},
+                  {"t":"GTA 6 Fully Catered crashes at the delivery cutscene or shows up twice on PS5","u":[],"v":"fixed in 1.003.001, still reported","hot":3},
+                  {"t":"GTA 6 Power Play: can't take the photos or flip the whiteboard on PS5","u":[],"v":"fixed in 1.003.001, update first"},
+                  {"t":"GTA 6 Cartel Heist explosive bags gone from the van on PS5","u":[],"v":"fixed in 1.003.001, update first"},
+                  {"t":"GTA 6 stuck in Joey's Mod Shop or Scooter Bros won't deliver your car on PS5","u":[],"v":"patched; older-save trick works","hot":1},
+                  {"t":"GTA 6 Cal never calls back after the second fish (Chapter 3) on PS5","u":[],"v":"top 10 bugs this week, no patch","hot":3},
+                  {"t":"GTA 6 Wyman never texts or the $1,500 Transgressor payment won't go through on PS5","u":[],"v":"since 5 Dec, not fixed","hot":3},
+                  {"t":"GTA 6 fifth Keep It PG race missing at Port Gellhorn Raceway (blocks 100%) on PS5","u":[],"v":"let a day pass in game"},
+                  {"t":"GTA 6 Casa Guardia valuables not counting on PS5","u":[],"v":"go back for the respawned item"}
+                ]
+              ]
+            ]
+          },
+          {
+            n: "GTA 6 odd glitches",
+            ic: "game",
+            heat: 3,
+            since: "14 Dec",
+            today: true,
+            dev: "PS5",
+            c: 0,
+            ex: [],
+            why: "Small but common glitches that players found their own fixes for. Rockstar has not patched them yet.",
+            p: [
+              [
+                null,
+                [
+                  {"t":"GTA 6 Lucia's body keeps going back to a lean build on PS5","u":[],"v":"keep Strength at 4/5"},
+                  {"t":"GTA 6 Jason won't stop sweating on PS5","u":[],"v":"fix: full workout at the gym"},
+                  {"t":"GTA 6 bought garages not on the map or \"You can't store this vehicle here\" on PS5","u":[],"v":"open each garage in the real-estate app"}
+                ]
+              ]
+            ]
+          },
+          {
+            n: "GTA 6 tips people are searching",
+            ic: "game",
+            heat: 4,
+            since: "14 Dec",
+            today: true,
+            dev: "PS5",
+            c: 0,
+            ex: [],
+            why: "Rising Google searches this week (Viral Mint): car registration, Criminal Profile and chapter count, plus top YouTube how-to searches from new players.",
+            p: [
+              [
+                null,
+                [
+                  {"t":"How to register a stolen car as your own in GTA 6 (PS5)","u":[],"v":"search +4,350%; not in Chapter 1","hot":1},
+                  {"t":"GTA 6 Criminal Profile explained: what police remember about you","u":[],"v":"search +4,300%"},
+                  {"t":"GTA 6 beginner tips on PS5: make money fast and hidden controls (Focus, auto-drive)","u":[],"v":"top YouTube how-to searches"},
+                  {"t":"How many chapters are in GTA 6? (spoiler-free)","u":[],"v":"search +12,250%"}
+                ]
+              ]
+            ]
           },
           {
             n: "PS5 update 26.07-14.23.00 problems",
